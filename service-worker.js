@@ -1,4 +1,4 @@
-const CACHE = 'subscriptions-shell-v20';
+const CACHE = 'subscriptions-shell-v22';
 const APP_FILES = [
   './',
   './index.html',

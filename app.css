@@ -183,3 +183,13 @@ body.form-open .tabbar,body.detail-open .tabbar{display:none!important}
 /* User requested another 10% increase from the current label size. */
 .tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:9.05px!important}
 @media(max-width:360px){.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:7.92px!important}}
+
+/* Light-gray glass dock with live transparency control. */
+.tabbar{background:rgba(210,214,219,var(--dock-alpha,.8))!important;border-color:rgba(255,255,255,.72);box-shadow:0 10px 28px rgba(40,50,62,.2),inset 0 1px 1px rgba(255,255,255,.65)}
+.transparency-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px}
+.transparency-row>span{min-width:0}
+.transparency-row>strong{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.transparency-row input[type="range"]{grid-column:1/-1;width:100%;margin:2px 0 0;accent-color:var(--blue)}
+
+/* Restore the original dark-gray glass while keeping the transparency control. */
+.tabbar{background:linear-gradient(145deg,rgba(47,59,73,var(--dock-alpha,.8)),rgba(37,47,60,var(--dock-alpha,.8)))!important}

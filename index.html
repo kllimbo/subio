@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="app-icon.svg">
-  <link rel="stylesheet" href="app.css?v=20">
+  <link rel="stylesheet" href="app.css?v=22">
 </head>
 <body>
   <main class="phone-shell">
@@ -71,6 +71,11 @@
         <div class="settings-row"><span><b>Валюта суммы</b><small>Показывается одна сумма</small></span><select id="default-currency"><option value="RUB">Рубли ₽</option><option value="USD">Доллары $</option></select></div>
         <div class="settings-row"><span><b>Курс валюты</b><small id="settings-rate">Курс ещё не загружен</small></span><button class="outline-button" id="refresh-rate">Обновить</button></div>
         <div class="settings-row"><span><b>Кнопка добавления</b><small>Расположение</small></span><select id="add-position"><option value="right">Справа внизу</option><option value="left">Слева внизу</option><option value="center">По центру</option></select></div>
+        <div class="settings-row transparency-row">
+          <span><b>Прозрачность панели</b><small>0% — сплошная, 80% — прозрачная</small></span>
+          <strong id="tab-transparency-value">20%</strong>
+          <input id="tab-transparency" type="range" min="0" max="80" step="1" value="20" aria-label="Прозрачность нижней панели">
+        </div>
       </div>
       <div class="settings-group">
         <div class="settings-title">Поля карточки</div>
@@ -97,7 +102,7 @@
     </nav>
   <div id="toast" class="toast" role="status"></div>
   <div id="dialog-root"></div>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body>
 </html>

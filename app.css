@@ -15,3 +15,22 @@ body.form-open .tabbar{display:none!important}
 
 /* Anchor navigation to the viewport without a transform-based offset. */
 .tabbar{position:fixed!important;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9px);margin-left:auto;margin-right:auto;transform:none;z-index:1000}
+
+/* Spotify-style bottom dock: full width, flush with the screen edge. */
+.phone-shell{padding-bottom:calc(env(safe-area-inset-bottom) + 74px)}
+.tabbar{position:fixed!important;left:0;right:0;bottom:0;transform:none;margin:0 auto;width:min(100%,510px);height:calc(72px + env(safe-area-inset-bottom));padding:8px 16px calc(env(safe-area-inset-bottom) + 8px);display:flex;align-items:center;justify-content:space-around;border:0;border-top:1px solid rgba(139,157,177,.2);border-radius:0;background:rgba(247,249,252,.94);box-shadow:0 -6px 20px rgba(31,57,84,.08);backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35);overflow:visible;z-index:1000}
+.tabbar:before{display:none}
+.tab{flex:1;min-width:0;height:54px;align-content:center;justify-items:center;gap:3px;border-radius:0;background:transparent!important;box-shadow:none!important;color:#818c9a;font-size:10px;font-weight:500}
+.tab.active{color:var(--blue);background:transparent!important;box-shadow:none!important;font-weight:700}
+.tab-icon{height:25px}
+.tab-icon svg{width:22px;height:22px}
+body.form-open .tabbar{display:none!important}
+@media(prefers-color-scheme:dark){
+ .tabbar{background:rgba(24,30,38,.94);border-top-color:rgba(255,255,255,.14);box-shadow:0 -6px 20px rgba(0,0,0,.2)}
+ .tab{color:#aeb9c6}
+ .tab.active{color:#63baf1}
+}
+@media(min-width:700px){
+ .phone-shell{padding-bottom:92px}
+ .tabbar{bottom:24px;width:calc(min(100vw,510px) - 16px);height:72px;border-radius:18px 18px 28px 28px}
+}

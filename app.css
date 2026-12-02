@@ -8,3 +8,10 @@
 @media(min-width:700px){.tabbar{bottom:34px}.fab{bottom:116px}}
 @media(prefers-color-scheme:dark){.tabbar{background:rgba(31,40,51,.74);border-color:rgba(255,255,255,.18);box-shadow:0 12px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18)}.tabbar:before{background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent)}.tab{color:#c1cbd6}.tab.active{color:#66c4ff;background:rgba(255,255,255,.12);box-shadow:0 3px 12px rgba(0,0,0,.13),inset 0 0 0 1px rgba(255,255,255,.18)}}
 .backup-actions{display:flex;gap:6px;flex:0 0 auto}.rate-note a{color:#66859a;text-decoration:underline;text-underline-offset:2px}.outline-button:disabled{opacity:.6;cursor:wait}
+
+/* Keep the bottom navigation fixed to the viewport on iOS and desktop. */
+.tabbar{position:fixed!important;z-index:1000;bottom:calc(env(safe-area-inset-bottom) + 9px)}
+body.form-open .tabbar{display:none!important}
+
+/* Anchor navigation to the viewport without a transform-based offset. */
+.tabbar{position:fixed!important;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9px);margin-left:auto;margin-right:auto;transform:none;z-index:1000}

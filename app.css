@@ -34,3 +34,152 @@ body.form-open .tabbar{display:none!important}
  .phone-shell{padding-bottom:92px}
  .tabbar{bottom:24px;width:calc(min(100vw,510px) - 16px);height:72px;border-radius:18px 18px 28px 28px}
 }
+
+/* Telegram-style iOS dock with centered liquid-glass icon buttons. */
+.phone-shell{padding-bottom:calc(env(safe-area-inset-bottom) + 82px)}
+.tabbar{position:fixed!important;left:0;right:0;bottom:0;transform:none;margin:0 auto;width:min(100%,510px);height:calc(82px + env(safe-area-inset-bottom));padding:7px 12px calc(env(safe-area-inset-bottom) + 7px);display:flex;align-items:center;justify-content:space-around;gap:4px;border:1px solid rgba(255,255,255,.68);border-bottom:0;border-radius:24px 24px 0 0;background:rgba(248,251,255,.7);box-shadow:0 -8px 26px rgba(39,70,101,.12),inset 0 1px 0 rgba(255,255,255,.88);backdrop-filter:blur(26px) saturate(1.55);-webkit-backdrop-filter:blur(26px) saturate(1.55);overflow:visible;z-index:1000}
+.tabbar:before{display:none}
+.tab{flex:1;min-width:0;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:18px;background:transparent!important;box-shadow:none!important;color:#7e8997;font-size:10px;font-weight:500;transition:color .18s ease,transform .18s ease}
+.tab-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.76);border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(221,237,250,.3));box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 5px 12px rgba(45,76,105,.1);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.tab-icon svg{width:21px;height:21px}
+.tab.active{color:var(--blue);background:transparent!important;box-shadow:none!important;font-weight:700}
+.tab.active .tab-icon{background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(170,221,248,.58));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1px 2px rgba(255,255,255,.95),0 5px 15px rgba(21,155,232,.2),0 0 0 1px rgba(21,155,232,.14);transform:translateY(-1px)}
+.tab:active{transform:scale(.96)}
+body.form-open .tabbar,body.detail-open .tabbar{display:none!important}
+@media(prefers-color-scheme:dark){
+ .tabbar{background:rgba(27,34,43,.76);border-color:rgba(255,255,255,.2);box-shadow:0 -8px 26px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.18)}
+ .tab{color:#c1cbd6}
+ .tab-icon{border-color:rgba(255,255,255,.18);background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 5px 12px rgba(0,0,0,.2)}
+ .tab.active{color:#66c4ff}
+ .tab.active .tab-icon{background:linear-gradient(145deg,rgba(100,190,240,.38),rgba(255,255,255,.12));border-color:rgba(255,255,255,.28);box-shadow:inset 0 1px 2px rgba(255,255,255,.3),0 5px 15px rgba(0,0,0,.22)}
+}
+@media(min-width:700px){
+ .phone-shell{padding-bottom:98px}
+ .tabbar{bottom:24px;width:calc(min(100vw,510px) - 16px);height:82px;border-radius:24px}
+}
+
+/* Three centered glass icon buttons; no labels or gray tray. */
+.phone-shell{padding-bottom:calc(env(safe-area-inset-bottom) + 84px)}
+.tabbar{position:fixed!important;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:none;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);height:auto;padding:0;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible;z-index:1000}
+.tabbar:before{display:none}
+.tab{position:relative;flex:0 0 58px;width:58px;min-width:58px;height:58px;padding:0;display:grid;place-items:center;gap:0;border:0;border-radius:50%;background:transparent!important;box-shadow:none!important;color:#748091;font-size:0;line-height:0}
+.tab-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.tab-icon{width:58px;height:58px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.84);border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(224,241,253,.42));box-shadow:inset 0 1px 1px rgba(255,255,255,.94),0 6px 18px rgba(40,73,104,.14);backdrop-filter:blur(22px) saturate(1.55);-webkit-backdrop-filter:blur(22px) saturate(1.55);transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
+.tab-icon svg{width:24px;height:24px}
+.tab.active{color:var(--blue);font-weight:700}
+.tab.active .tab-icon{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(177,224,250,.68));border-color:rgba(255,255,255,.96);box-shadow:inset 0 1px 2px rgba(255,255,255,.98),0 7px 20px rgba(21,155,232,.2),0 0 0 1px rgba(21,155,232,.14);transform:translateY(-1px)}
+.tab:active .tab-icon{transform:scale(.94)}
+body.form-open .tabbar,body.detail-open .tabbar{display:none!important}
+@media(prefers-color-scheme:dark){
+ .tab{color:#c1cbd6}
+ .tab-icon{border-color:rgba(255,255,255,.25);background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.07));box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 6px 18px rgba(0,0,0,.28)}
+ .tab.active{color:#68c6ff}
+ .tab.active .tab-icon{background:linear-gradient(145deg,rgba(117,205,250,.48),rgba(255,255,255,.14));border-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 2px rgba(255,255,255,.35),0 7px 20px rgba(0,0,0,.3)}
+}
+@media(min-width:700px){.phone-shell{padding-bottom:94px}.tabbar{bottom:34px}}
+
+/* Compact Telegram-inspired group: the glass belongs to the buttons only. */
+.tabbar{left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);width:max-content;max-width:calc(100vw - 24px);height:auto;margin:0 auto;padding:4px;display:flex;align-items:stretch;justify-content:center;gap:0;border:1px solid rgba(255,255,255,.76);border-radius:25px;background:rgba(244,249,254,.64);box-shadow:0 7px 22px rgba(32,66,98,.14),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(25px) saturate(1.5);-webkit-backdrop-filter:blur(25px) saturate(1.5)}
+.tab{flex:0 0 78px;width:78px;min-width:78px;height:76px;padding:5px 3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:20px;background:transparent!important;box-shadow:none!important;color:#768291;font-size:9px;line-height:1.1;font-weight:500;transition:background .18s ease,color .18s ease,box-shadow .18s ease}
+.tab-label{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:nowrap;border:0;font-size:9px;line-height:1.1}
+.tab-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.78);border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(221,239,252,.34));box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 4px 11px rgba(43,74,102,.1);backdrop-filter:blur(18px) saturate(1.45);-webkit-backdrop-filter:blur(18px) saturate(1.45);transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.tab-icon svg{width:22px;height:22px}
+.tab.active{color:var(--blue);background:rgba(255,255,255,.56)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.88),0 2px 8px rgba(42,77,108,.08)!important;font-weight:700}
+.tab.active .tab-icon{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(176,224,250,.64));border-color:rgba(255,255,255,.95);box-shadow:inset 0 1px 2px rgba(255,255,255,.98),0 4px 12px rgba(21,155,232,.18)}
+.tab:active .tab-icon{transform:scale(.95)}
+@media(prefers-color-scheme:dark){
+ .tabbar{background:rgba(29,37,47,.58);border-color:rgba(255,255,255,.2);box-shadow:0 7px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.16)}
+ .tab{color:#c1cbd6}
+ .tab.active{color:#66c4ff;background:rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 8px rgba(0,0,0,.18)!important}
+ .tab-icon{border-color:rgba(255,255,255,.22);background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 1px rgba(255,255,255,.2),0 4px 11px rgba(0,0,0,.22)}
+ .tab.active .tab-icon{background:linear-gradient(145deg,rgba(105,199,246,.4),rgba(255,255,255,.12));border-color:rgba(255,255,255,.32)}
+}
+@media(min-width:700px){.tabbar{bottom:34px}}
+
+/* Requested size adjustment: labels 1/2, glass circles 1.5x. */
+.tabbar{padding:4px;gap:0}
+.tab{flex:0 0 84px;width:84px;min-width:84px;height:86px;padding:3px 2px;gap:2px}
+.tab-label{font-size:4.5px;line-height:1}
+.tab-icon{width:69px;height:69px;flex:0 0 69px}
+
+/* Requested: halve labels again and double the glyphs. */
+.tab-label{font-size:2.25px;line-height:1}
+.tab-icon svg{width:44px;height:44px}
+
+/* Bottom navigation matched to the supplied iOS glass-tab reference. */
+.phone-shell{padding-bottom:calc(env(safe-area-inset-bottom) + 140px)}
+.tabbar{position:fixed!important;left:0;right:0;bottom:0;transform:none;margin:0 auto;width:min(calc(100vw - 40px),510px);height:calc(132px + env(safe-area-inset-bottom));padding:7px 8px calc(env(safe-area-inset-bottom) + 7px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;justify-content:stretch;gap:4px;border:1px solid rgba(205,221,235,.28);border-radius:38px;background:linear-gradient(145deg,rgba(47,59,73,.96),rgba(37,47,60,.97));box-shadow:0 14px 34px rgba(15,30,47,.28),inset 0 1px 1px rgba(255,255,255,.16);backdrop-filter:blur(28px) saturate(1.45);-webkit-backdrop-filter:blur(28px) saturate(1.45);overflow:visible;z-index:1000}
+.tabbar:before{display:none}
+.tab{position:relative;min-width:0;width:auto;height:100%;padding:8px 4px 7px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;border:1px solid transparent;border-radius:34px;background:transparent!important;box-shadow:none!important;color:#f0f3f6;font-size:16px;line-height:1.05;font-weight:500;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease}
+.tab-label{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:nowrap;border:0;font-size:16px;line-height:1.05;font-weight:500}
+.tab-icon{width:calc(100% - 4px);height:68px;flex:0 0 68px;display:grid;place-items:center;border:1px solid rgba(220,232,243,.14);border-radius:34px;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.tab-icon svg{width:36px;height:36px;stroke-width:1.8}
+.tab.active{color:#65c8ff;background:linear-gradient(145deg,rgba(142,172,197,.68),rgba(117,147,172,.62))!important;border-color:rgba(178,213,239,.72);box-shadow:inset 0 1px 1px rgba(255,255,255,.34),0 0 16px rgba(105,190,244,.22)!important;font-weight:700}
+.tab.active .tab-label{color:#70d0ff;font-weight:600}
+.tab.active .tab-icon{background:rgba(178,210,234,.12);border-color:rgba(190,221,244,.5);box-shadow:inset 0 1px 2px rgba(255,255,255,.18),0 0 16px rgba(113,190,240,.16)}
+.tab:active{transform:scale(.98)}
+body.form-open .tabbar,body.detail-open .tabbar{display:none!important}
+@media(prefers-color-scheme:dark){
+ .tabbar{background:linear-gradient(145deg,rgba(44,54,67,.97),rgba(32,41,53,.98));border-color:rgba(220,234,247,.22);box-shadow:0 14px 34px rgba(0,0,0,.38),inset 0 1px 1px rgba(255,255,255,.12)}
+ .tab{color:#f0f3f6}
+ .tab.active{color:#70d0ff}
+}
+@media(min-width:700px){
+ .phone-shell{padding-bottom:174px}
+ .tabbar{bottom:24px;width:min(calc(100vw - 40px),494px);height:132px;padding-bottom:7px}
+}
+@media(max-width:360px){
+ .tabbar{width:calc(100vw - 24px);height:calc(120px + env(safe-area-inset-bottom));padding-left:5px;padding-right:5px;gap:2px;border-radius:32px}
+ .tab{font-size:14px}
+ .tab-label{font-size:14px}
+ .tab-icon{height:62px;flex-basis:62px}
+}
+/* Keep the dock proportions close to the reference and above the home indicator. */
+.tabbar{bottom:calc(env(safe-area-inset-bottom) + 8px);height:clamp(118px,34vw,138px);padding:7px 8px}
+@media(max-width:360px){.tabbar{height:118px}}
+@media(min-width:700px){.tabbar{bottom:24px;height:132px}}
+
+/* Compact half-size dock centered along the bottom edge. */
+.phone-shell{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
+.tabbar{left:50%;right:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);transform:translateX(-50%);margin:0;width:min(calc(50vw - 10px),255px);height:clamp(62px,17vw,69px);padding:3px;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;border-radius:19px}
+.tab{height:100%;padding:4px 2px 3px;gap:2px;border-radius:17px;font-size:8px}
+.tab-label{font-size:8px;line-height:1}
+.tab-icon{width:calc(100% - 2px);height:34px;flex:0 0 34px;border-radius:17px}
+.tab-icon svg{width:18px;height:18px;stroke-width:1.8}
+.tab.active{border-radius:17px}
+@media(min-width:700px){
+ .phone-shell{padding-bottom:76px}
+ .tabbar{left:50%;right:auto;bottom:34px;transform:translateX(-50%);width:min(calc(50vw - 10px),247px);height:66px}
+}
+@media(max-width:360px){
+ .tabbar{width:calc(50vw - 10px);height:62px;padding:2px;gap:1px;border-radius:17px}
+ .tab{padding-left:1px;padding-right:1px;font-size:7px}
+ .tab-label{font-size:7px}
+ .tab-icon{height:32px;flex-basis:32px}
+ .tab-icon svg{width:17px;height:17px}
+}
+
+/* Widen the compact dock by 20%; keep its height and controls unchanged. */
+.tabbar{width:min(calc(60vw - 12px),306px)}
+@media(min-width:700px){.tabbar{width:min(calc(60vw - 12px),296px)}}
+@media(max-width:360px){.tabbar{width:calc(60vw - 12px)}}
+
+/* Label type reduced by 15%, with controls and dock dimensions preserved. */
+.tab,.tab-label{font-size:6.8px}
+@media(max-width:360px){.tab,.tab-label{font-size:5.95px}}
+
+/* Ensure the 15% type reduction applies to every tab, including the active one. */
+.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:6.8px!important}
+@media(max-width:360px){.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:5.95px!important}}
+
+/* User requested a 10% increase from the reduced label size. */
+.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:7.48px!important}
+@media(max-width:360px){.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:6.545px!important}}
+
+/* User requested another 10% increase from the current label size. */
+.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:8.23px!important}
+@media(max-width:360px){.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:7.2px!important}}
+
+/* User requested another 10% increase from the current label size. */
+.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:9.05px!important}
+@media(max-width:360px){.tabbar .tab-label,.tabbar .tab.active .tab-label{font-size:7.92px!important}}

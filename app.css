@@ -256,4 +256,7 @@ body.form-open .tabbar,body.detail-open .tabbar,body.catalog-open .tabbar{displa
  .phone-shell>.topbar,.phone-shell>#search-row{flex:0 0 auto}
  .phone-shell>.view{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
  body.form-open .phone-shell,body.detail-open .phone-shell,body.catalog-open .phone-shell{padding-bottom:calc(env(safe-area-inset-bottom) + 16px)!important;touch-action:pan-y}
+ .phone-shell>.view.swipe-underlay{position:absolute!important;z-index:0;left:22px;right:22px;top:calc(env(safe-area-inset-top) + 84px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:auto;height:auto;min-height:0;flex:none;overflow:hidden;pointer-events:none;transform-origin:left center;border-radius:20px}
+ body.catalog-open .phone-shell>.view.swipe-underlay{bottom:calc(env(safe-area-inset-bottom) + 112px)}
+ .phone-shell>.view.swipe-current{position:relative;z-index:1;flex:1 1 auto;min-width:0;background:var(--bg);border-radius:20px;box-shadow:-16px 0 34px rgba(12,25,40,.16);will-change:transform}
 }

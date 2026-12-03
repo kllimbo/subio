@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="app-icon.svg">
-  <link rel="stylesheet" href="app.css?v=33">
+  <link rel="stylesheet" href="app.css?v=34">
 </head>
 <body>
   <main class="phone-shell">
@@ -69,7 +69,6 @@
       <div class="section-heading"><div><h2>Настройки</h2><span class="muted small">Настройте список под себя</span></div></div>
       <div class="settings-group">
         <div class="settings-row"><span><b>Тема</b><small>Как оформлено приложение</small></span><select id="theme-mode"><option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div>
-        <div class="settings-row"><span><b>Валюта суммы</b><small>Показывается одна сумма</small></span><select id="default-currency"><option value="RUB">Рубли ₽</option><option value="USD">Доллары $</option></select></div>
         <div class="settings-row"><span><b>Курс валюты</b><small id="settings-rate">Курс ещё не загружен</small></span><button class="outline-button" id="refresh-rate">Обновить</button></div>
         <div class="settings-row"><span><b>Кнопка добавления</b><small>Расположение</small></span><select id="add-position"><option value="right">Справа внизу</option><option value="left">Слева внизу</option><option value="center">По центру</option></select></div>
         <div class="settings-row transparency-row">
@@ -107,7 +106,7 @@
     </nav>
   <div id="toast" class="toast" role="status"></div>
   <div id="dialog-root"></div>
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body>
 </html>

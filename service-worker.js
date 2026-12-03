@@ -1,9 +1,9 @@
-const CACHE = 'subscriptions-shell-v34';
+const CACHE = 'subscriptions-shell-v35';
 const APP_FILES = [
   './',
   './index.html',
-  './app.css?v=33',
-  './app.js?v=17',
+  './app.css?v=34',
+  './app.js?v=18',
   './manifest.webmanifest',
   './app-icon.svg',
   './icons/1.jpg',

@@ -1,34 +1,115 @@
-# Подписки
+# Подписки / Subscription Tracker
 
-Личное приложение для учёта подписок. Сейчас это устанавливаемая веб-версия; отдельный iPhone-пакет пока не собирается.
+**Все подписки, даты продления и ежемесячные расходы — в одном месте.**
 
-## Что уже работает
+## Русский
 
-- Подписки и настройки сохраняются в браузере на устройстве.
-- Список можно использовать без интернета после первой загрузки: оболочка приложения кэшируется.
-- Курс USD/RUB загружается при подключении к интернету примерно раз в сутки. Последний курс и дата сохраняются локально.
-- Если курса ещё нет, смешанная сумма в разных валютах не показывается как точная.
-- Автоматический перенос даты обновляет только расписание. Пробные подписки и отменённые записи архивируются после даты окончания.
-- Резервную копию списка и настроек можно экспортировать в JSON и восстановить через импорт.
+«Подписки» — компактное веб-приложение для личного учёта подписок и регулярных платежей. Добавляйте сервисы, следите за датами продления и смотрите общую месячную сумму в выбранной валюте.
 
-## Как открыть на компьютере
+Приложение работает как PWA — веб-приложение, которое можно добавить на главный экран телефона. Сейчас оно не требует регистрации: подписки и настройки хранятся на устройстве.
 
-В PowerShell из этой папки выполни:
+### Возможности
 
-```powershell
+- Список подписок с названием, ценой, статусом, периодичностью и датой следующего продления.
+- Одна общая месячная сумма в выбранной валюте: рублях или долларах.
+- Пересчёт периодических платежей к месячной сумме и обновление курса USD/RUB через интернет. Последний загруженный курс и дата сохраняются на устройстве для использования без сети.
+- Поиск и сортировка подписок по дате продления.
+- Статусы «Действующая», «Пробная», «Отменена» и «Завершена».
+- Автоматический перенос даты по периодичности или ручное подтверждение продления. Автоматический перенос обновляет только расписание и не подтверждает оплату.
+- Автоматическая отправка пробной подписки в архив после окончания пробного периода, если её статус не изменён.
+- Архив подписок с возможностью восстановления и окончательного удаления.
+- Каталог из 18 встроенных сервисов и возможность добавлять, изменять и удалять собственные шаблоны.
+- Автозаполнение названия и сайта сервиса при создании подписки.
+- Значки сервисов из интернета с локальными резервными изображениями. Для собственных сервисов можно загрузить личный значок: он используется как резервный, хранится на этом устройстве и включается в резервную копию.
+- Настройки отображаемых полей, расположения кнопки добавления и прозрачности нижней панели.
+- Экспорт и импорт резервной копии подписок, настроек и пользовательского каталога.
+
+### Хранение данных и приватность
+
+Подписки и пользовательский каталог хранятся в браузере на устройстве. Приложение не требует аккаунта и не отправляет список подписок на сервер. Автоматическая синхронизация между устройствами пока не реализована.
+
+При загрузке интернет-значка браузер обращается к внешнему сервису значков, передавая адрес сайта сервиса. Курс валют запрашивается отдельно у внешнего API. Названия подписок, цены и комментарии в эти запросы не включаются.
+
+После первой загрузки через HTTPS оболочка приложения и встроенные значки кэшируются. Данные о курсе валют загружаются отдельно; без сети используется последний сохранённый курс.
+
+### Установка на iPhone
+
+1. Откройте сайт приложения в Safari.
+2. Нажмите «Поделиться» и выберите «На экран Домой».
+3. Запустите приложение с появившегося значка.
+
+Для установки PWA и работы офлайн-кэша сайт должен быть опубликован по HTTPS. Приложение пока не является отдельной iOS-программой из App Store.
+
+### Локальный запуск
+
+Нужен установленный Node.js. В PowerShell из папки проекта выполните:
+
+~~~powershell
 node preview-server.js
-```
+~~~
 
-Затем открой `http://127.0.0.1:4173/`.
+Затем откройте в браузере адрес http://127.0.0.1:4173/.
 
-## Как открыть на iPhone
+### В разработке
 
-Safari позволяет добавить сайт на главный экран как веб-приложение. Для работы офлайн-кэша через Service Worker и для Web Push нужен HTTPS. Локальный адрес `127.0.0.1` доступен только на компьютере, поэтому следующий инфраструктурный шаг — разместить эти статические файлы на HTTPS-хостинге, затем открыть ссылку в Safari и выбрать «На экран Домой».
+- Регистрация и синхронизация подписок между устройствами.
+- Реальная доставка локальных или Web Push-уведомлений.
+- Виджет ближайших списаний для iPhone.
+- Отдельная нативная версия для iOS.
 
-## Что ещё не подключено
+## English
 
-- Системные уведомления о подписках. Для веб-приложения на iPhone нужны Web Push и сервер отправки; локальные уведомления потребуют нативной iOS-версии.
-- Виджет iPhone. Его можно добавить только в нативной версии.
-- Отдельная сборка iOS-приложения и синхронизация между устройствами.
+**Your subscriptions, renewal dates, and monthly costs — in one place.**
 
-Данные подписок не отправляются на сервер приложения. Для курса используется внешний API; на главном экране есть ссылка на его источник.
+Subscriptions is a compact web app for tracking personal subscriptions and recurring payments. Add services, keep an eye on renewal dates, and see your estimated monthly total in the currency you choose.
+
+The app is a PWA — a web app that can be added to a phone’s Home Screen. No account is required at this stage; subscriptions and settings are stored on the device.
+
+### Features
+
+- A subscription list with each service’s name, price, status, billing interval, and next renewal date.
+- One monthly total in the selected currency: Russian rubles or US dollars.
+- Recurring payments converted to a monthly estimate, with the USD/RUB exchange rate refreshed online. The latest rate and its date are saved on the device for offline use.
+- Search and sort subscriptions by renewal date.
+- Active, trial, cancelled, and completed statuses.
+- Automatic date rollover based on the billing interval or manual renewal confirmation. Automatic rollover updates the schedule only; it does not confirm that a payment was made.
+- Trial subscriptions are automatically archived after the trial ends if their status has not been changed.
+- An archive where subscriptions can be restored or permanently deleted.
+- A catalog of 18 built-in services, plus the ability to add, edit, and remove custom service templates.
+- Service name and website suggestions when creating a subscription.
+- Online service icons with bundled local fallbacks. You can optionally add a personal icon for a custom service; it is used as a fallback, stored on this device, and included in backups.
+- Settings for visible fields, add-button placement, and bottom navigation transparency.
+- Export and import of subscriptions, settings, and the custom service catalog.
+
+### Data and privacy
+
+Subscriptions and the custom service catalog are stored in the browser on the device. The app does not require an account and does not send the subscription list to an app server. Automatic sync between devices is not available yet.
+
+When loading an online icon, the browser contacts an external icon service and sends the service website URL. Exchange rates are requested separately from an external API. Subscription names, prices, and comments are not included in these requests.
+
+After the first HTTPS visit, the app shell and built-in icons are cached. Exchange-rate data is fetched separately; the latest saved rate is used when the device is offline.
+
+### Add to iPhone Home Screen
+
+1. Open the app website in Safari.
+2. Tap Share, then choose Add to Home Screen.
+3. Launch the app from its new Home Screen icon.
+
+The website must be hosted over HTTPS for PWA installation and offline caching. The app is not yet a standalone iOS app distributed through the App Store.
+
+### Run locally
+
+Node.js must be installed. In PowerShell, from the project folder, run:
+
+~~~powershell
+node preview-server.js
+~~~
+
+Then open http://127.0.0.1:4173/ in a browser.
+
+### Planned
+
+- Account registration and subscription sync across devices.
+- Actual local or Web Push notification delivery.
+- An iPhone widget for upcoming charges.
+- A standalone native iOS app.

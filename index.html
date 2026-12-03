@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="app-icon.svg">
-  <link rel="stylesheet" href="app.css?v=34">
+  <link rel="stylesheet" href="app.css?v=35">
 </head>
 <body>
   <main class="phone-shell">
@@ -62,7 +62,7 @@
     <section id="archive-view" class="view hidden">
       <div class="section-heading"><div><h2>Архив</h2><span class="muted small">Подписки можно восстановить или удалить</span></div></div>
       <section id="archive-list" class="subscription-list"></section>
-      <div id="archive-empty" class="empty-state"><span class="empty-icon">▱</span><h3>Архив пуст</h3><p>Сюда попадут завершённые подписки.</p></div>
+      <div id="archive-empty" class="empty-state"><span class="empty-icon">▱</span><h3>Архив пуст</h3><p>Сюда попадут завершённые подписки, а также пробные и отменённые после даты окончания.</p></div>
     </section>
 
     <section id="settings-view" class="view hidden">
@@ -106,7 +106,7 @@
     </nav>
   <div id="toast" class="toast" role="status"></div>
   <div id="dialog-root"></div>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body>
 </html>

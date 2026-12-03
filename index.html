@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="app-icon.svg">
-  <link rel="stylesheet" href="app.css?v=22">
+  <link rel="stylesheet" href="app.css?v=25">
 </head>
 <body>
   <main class="phone-shell">
@@ -84,6 +84,9 @@
         <label class="settings-row toggle-row"><span><b>Иконки сервисов</b><small>Показывать логотип или значок</small></span><input type="checkbox" id="show-icons" checked><i></i></label>
       </div>
       <div class="settings-group">
+        <div class="settings-row"><span><b>Каталог сервисов</b><small id="catalog-summary">18 встроенных · 0 добавлено вами</small></span><button class="outline-button" id="open-service-catalog">Открыть</button></div>
+      </div>
+      <div class="settings-group">
         <label class="settings-row toggle-row"><span><b>Уведомления</b><small>Разрешить напоминания о подписках</small></span><input type="checkbox" id="notifications-enabled" checked><i></i></label>
         <div class="settings-row"><span><b>Данные</b><small>Сохраняются на этом устройстве</small></span><span class="badge green">Локально</span></div>
         <div class="settings-row"><span><b>Резервная копия</b><small>Сохранить или восстановить подписки</small></span><span class="backup-actions"><button class="outline-button" id="export-data">Экспорт</button><button class="outline-button" id="import-data-button">Импорт</button><input id="import-data" type="file" accept="application/json,.json" hidden></span></div>
@@ -91,6 +94,7 @@
       <p class="prototype-note">Курс обновляется раз в сутки и сохраняется на устройстве. Системные напоминания пока не подключены.</p>
     </section>
 
+    <section id="catalog-view" class="view hidden"></section>
     <section id="detail-view" class="view hidden"></section>
     <section id="form-view" class="view hidden"></section>
     <button class="fab" id="add-button" aria-label="Добавить подписку">＋</button>
@@ -102,7 +106,7 @@
     </nav>
   <div id="toast" class="toast" role="status"></div>
   <div id="dialog-root"></div>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=12"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body>
 </html>

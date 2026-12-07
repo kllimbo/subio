@@ -274,3 +274,24 @@ body.form-open .tabbar,body.detail-open .tabbar,body.catalog-open .tabbar{displa
 .archive-match [data-create-separately]{grid-column:1/-1;justify-self:start;padding:3px 0}
 html[data-theme="dark"] .archive-match{background:#17354a;border-color:#354756;color:#edf3f8}
 html[data-theme="dark"] .archive-match small{color:#b6c3cf}
+
+/* Reduce repeated chrome on secondary screens while keeping the blue app identity. */
+body.detail-open .phone-shell>.topbar,
+body.form-open .phone-shell>.topbar{display:none}
+#archive-view>.section-heading h2,
+#settings-view>.section-heading h2{display:none}
+.rate-note{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:11px;line-height:1.35}
+.rate-note a{white-space:nowrap}
+.empty-state{padding:18px 18px 28px}
+.card-title{min-width:0}
+.logo-image{background:#fff;opacity:0;transition:opacity .12s ease}
+.logo-image.logo-loaded{opacity:1}
+.subscription-card.is-overdue .card-subtitle{color:#a66a1c}
+html[data-theme="dark"] .subscription-card.is-overdue .card-subtitle{color:#e6b56c}
+@media(min-width:700px){
+  .phone-shell{padding-bottom:180px!important}
+  .empty-state{padding-top:4px}
+}
+@media(max-width:699px){
+  .phone-shell>.view.swipe-underlay{top:calc(env(safe-area-inset-top) + 20px)}
+}

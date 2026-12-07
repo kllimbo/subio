@@ -32,6 +32,8 @@
 
 После первой загрузки через HTTPS оболочка приложения и встроенные значки кэшируются. Данные о курсе валют загружаются отдельно; без сети используется последний сохранённый курс.
 
+Файлы резервных значков лежат в папке `icons`, а их список для офлайн-кэша — в `icons/manifest.json`. Новое изображение нужно добавить в этот список. Если имя файла не совпадает с названием сервиса, соответствие задаётся в `LOCAL_ICON_ALIASES` в `app.js`.
+
 ### Установка на iPhone
 
 1. Откройте сайт приложения в Safari.
@@ -88,6 +90,8 @@ Subscriptions and the custom service catalog are stored in the browser on the de
 When loading an online icon, the browser contacts an external icon service and sends the service website URL. Exchange rates are requested separately from an external API. Subscription names, prices, and comments are not included in these requests.
 
 After the first HTTPS visit, the app shell and built-in icons are cached. Exchange-rate data is fetched separately; the latest saved rate is used when the device is offline.
+
+Fallback icon files live in `icons`; `icons/manifest.json` lists the files that should be cached for offline use. Add new image filenames there. If a filename differs from its service name, define the alias in `LOCAL_ICON_ALIASES` in `app.js`.
 
 ### Add to iPhone Home Screen
 

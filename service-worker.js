@@ -1,8 +1,8 @@
-const CACHE = 'subscriptions-shell-v48';
+const CACHE = 'subscriptions-shell-v49';
 const APP_FILES = [
   './',
   './index.html',
-  './app.css?v=39',
+  './app.css?v=40',
   './service-catalog.js?v=2',
   './i18n.js?v=3',
   './app.js?v=25',

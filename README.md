@@ -11,16 +11,17 @@
 ### Возможности
 
 - Список подписок с названием, ценой, статусом, периодичностью и датой следующего продления.
-- Одна общая месячная сумма в выбранной валюте: рублях или долларах.
-- Пересчёт периодических платежей к месячной сумме и обновление курса USD/RUB через интернет. Последний загруженный курс и дата сохраняются на устройстве для использования без сети.
-- Поиск и сортировка подписок по дате продления.
-- Статусы «Действующая», «Пробная», «Отменена» и «Завершена».
+- Одна общая месячная сумма в выбранной валюте: рублях, долларах или евро.
+- Пересчёт периодических платежей к месячной сумме и обновление курсов USD/RUB и EUR/RUB через интернет. Последний курс и дата сохраняются на устройстве, а без сети курс можно задать вручную.
+- Поиск, фильтрация и сортировка подписок по дате продления с сохранением выбранного режима.
+- Статусы «Действующая», «Пробная», «Отменена» и «Завершена». Отменённые и завершённые подписки не увеличивают регулярную месячную сумму.
+- Напоминания о ближайших и просроченных списаниях внутри приложения и через браузерные уведомления при его открытии.
 - Автоматический перенос даты по периодичности или ручное подтверждение продления. Автоматический перенос обновляет только расписание и не подтверждает оплату.
 - Автоматическая отправка пробной подписки в архив после окончания пробного периода, если её статус не изменён.
 - Архив подписок с возможностью восстановления и окончательного удаления.
-- Каталог из 18 встроенных сервисов и возможность добавлять, изменять и удалять собственные шаблоны.
+- Каталог из 164 встроенных сервисов и возможность добавлять, изменять и удалять собственные шаблоны.
 - Автозаполнение названия и сайта сервиса при создании подписки.
-- Значки сервисов из интернета с локальными резервными изображениями. Для собственных сервисов можно загрузить личный значок: он используется как резервный, хранится на этом устройстве и включается в резервную копию.
+- Встроенные значки для каталога и значки сайтов для пользовательских сервисов. Для собственных сервисов можно загрузить личный значок: он используется сразу, хранится на этом устройстве и включается в резервную копию.
 - Настройки отображаемых полей, расположения кнопки добавления и прозрачности нижней панели.
 - Экспорт и импорт резервной копии подписок, настроек и пользовательского каталога.
 
@@ -70,16 +71,17 @@ The app is a PWA — a web app that can be added to a phone’s Home Screen. No 
 ### Features
 
 - A subscription list with each service’s name, price, status, billing interval, and next renewal date.
-- One monthly total in the selected currency: Russian rubles or US dollars.
-- Recurring payments converted to a monthly estimate, with the USD/RUB exchange rate refreshed online. The latest rate and its date are saved on the device for offline use.
-- Search and sort subscriptions by renewal date.
-- Active, trial, cancelled, and completed statuses.
+- One monthly total in the selected currency: Russian rubles, US dollars, or euros.
+- Recurring payments converted to a monthly estimate, with USD/RUB and EUR/RUB exchange rates refreshed online. The latest rates are saved on the device, and rates can also be entered manually offline.
+- Search, filtering, and sorting by renewal date with saved filter and sort preferences.
+- Active, trial, cancelled, and completed statuses. Cancelled and completed subscriptions are excluded from the monthly recurring total.
+- In-app reminders and browser notifications on app launch for upcoming and overdue charges.
 - Automatic date rollover based on the billing interval or manual renewal confirmation. Automatic rollover updates the schedule only; it does not confirm that a payment was made.
 - Trial subscriptions are automatically archived after the trial ends if their status has not been changed.
 - An archive where subscriptions can be restored or permanently deleted.
-- A catalog of 18 built-in services, plus the ability to add, edit, and remove custom service templates.
+- A catalog of 164 built-in services, plus the ability to add, edit, and remove custom service templates.
 - Service name and website suggestions when creating a subscription.
-- Online service icons with bundled local fallbacks. You can optionally add a personal icon for a custom service; it is used as a fallback, stored on this device, and included in backups.
+- Bundled local icons for the built-in catalog and website icons for custom services. You can optionally upload a personal icon for a custom service; it is used directly, stored on this device, and included in backups.
 - Settings for visible fields, add-button placement, and bottom navigation transparency.
 - Export and import of subscriptions, settings, and the custom service catalog.
 

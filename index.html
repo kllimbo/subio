@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5f8fd">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Подписки">
@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/subio-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/subio-180.png" sizes="180x180">
-  <link rel="stylesheet" href="app.css?v=40">
+  <link rel="stylesheet" href="app.css?v=50">
 </head>
 <body>
   <main class="phone-shell">
@@ -21,8 +21,12 @@
         <h1 id="page-title">Подписки</h1>
       </div>
       <div class="top-actions">
-        <button class="icon-button" id="search-toggle" aria-label="Поиск" title="Поиск">⌕</button>
-        <button class="icon-button" id="settings-shortcut" aria-label="Настройки" title="Настройки">⚙</button>
+        <button class="icon-button" id="search-toggle" aria-label="Поиск" title="Поиск">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        </button>
+        <button class="icon-button" id="settings-shortcut" aria-label="Настройки" title="Настройки">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
+        </button>
       </div>
     </header>
 
@@ -39,30 +43,48 @@
             <strong id="monthly-total">—</strong>
           </div>
           <div class="currency-switch" role="group" aria-label="Валюта общей суммы">
-            <button data-currency="RUB" class="selected">₽</button>
-            <button data-currency="USD">$</button>
+            <button type="button" data-currency="RUB" class="selected">₽</button>
+            <button type="button" data-currency="USD">$</button>
+            <button type="button" data-currency="EUR">€</button>
           </div>
         </div>
         <div class="rate-note" id="rate-note"></div>
       </section>
 
+      <section id="reminders-banner" class="reminders-banner hidden" aria-live="polite"></section>
+
       <div class="section-heading">
         <div><h2>Мои подписки</h2><span id="subscription-count" class="muted small"></span></div>
-        <button class="sort-button" id="sort-button" title="Изменить порядок">⇅</button>
+        <button class="sort-button" id="sort-button" type="button" aria-label="Изменить порядок" title="Сначала ближайшие">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>
+        </button>
       </div>
       <div class="filter-pills" id="filters">
-        <button class="pill selected" data-filter="all">Все</button>
-        <button class="pill" data-filter="active">Активные</button>
-        <button class="pill" data-filter="soon">Ближайшие</button>
+        <button type="button" class="pill selected" data-filter="all">Все</button>
+        <button type="button" class="pill" data-filter="active">Активные</button>
+        <button type="button" class="pill" data-filter="soon">Ближайшие</button>
       </div>
       <section id="subscriptions-list" class="subscription-list"></section>
-      <div id="empty-state" class="empty-state hidden"><span class="empty-icon">✦</span><h3>Пока пусто</h3><p>Добавьте первую подписку — так её продление не застанет врасплох.</p><button class="primary-button" id="empty-add">Добавить подписку</button></div>
+      <div id="empty-state" class="empty-state hidden">
+        <span class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1m-8.6 8.6-2.1 2.1m0-12.8 2.1 2.1m8.6 8.6 2.1 2.1"/></svg>
+        </span>
+        <h3>Пока пусто</h3>
+        <p>Добавьте первую подписку — так её продление не застанет врасплох.</p>
+        <button type="button" class="primary-button" id="empty-add">Добавить подписку</button>
+      </div>
     </section>
 
     <section id="archive-view" class="view hidden">
       <div class="section-heading"><div><span class="muted small">Подписки можно восстановить или удалить</span></div></div>
       <section id="archive-list" class="subscription-list"></section>
-      <div id="archive-empty" class="empty-state"><span class="empty-icon">▱</span><h3>Архив пуст</h3><p>Сюда попадут завершённые подписки, а также пробные и отменённые после даты окончания.</p></div>
+      <div id="archive-empty" class="empty-state">
+        <span class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 7.5h16v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z"/><path d="M3 4h18v3.5H3zM9 11h6"/></svg>
+        </span>
+        <h3>Архив пуст</h3>
+        <p>Сюда попадут завершённые подписки, а также пробные и отменённые после даты окончания.</p>
+      </div>
     </section>
 
     <section id="settings-view" class="view hidden">
@@ -70,12 +92,18 @@
       <div class="settings-group">
         <div class="settings-row"><span><b>Тема</b><small>Как оформлено приложение</small></span><select id="theme-mode" aria-label="Тема"><option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div>
         <div class="settings-row"><span><b>Язык приложения</b><small>Выбирается по языку устройства</small></span><select id="language-mode" aria-label="Язык приложения"><option value="system">Как в устройстве</option><option value="ru">Русский</option><option value="en">Английский</option></select></div>
-        <div class="settings-row"><span><b>Курс валюты</b><small id="settings-rate">Курс ещё не загружен</small></span><button class="outline-button" id="refresh-rate">Обновить</button></div>
+        <div class="settings-row">
+          <span><b>Курс валют</b><small id="settings-rate">Курс ещё не загружен</small></span>
+          <span class="backup-actions">
+            <button type="button" class="outline-button" id="manual-rate">Вручную</button>
+            <button type="button" class="outline-button" id="refresh-rate">Обновить</button>
+          </span>
+        </div>
         <div class="settings-row"><span><b>Кнопка добавления</b><small>Расположение</small></span><select id="add-position" aria-label="Расположение кнопки добавления"><option value="right">Справа внизу</option><option value="left">Слева внизу</option><option value="center">По центру</option></select></div>
         <div class="settings-row transparency-row">
-          <span><b>Прозрачность панели</b><small>0% — сплошная, 80% — прозрачная</small></span>
+          <span><b>Прозрачность панели</b><small>0% — сплошная, 70% — прозрачная</small></span>
           <strong id="tab-transparency-value">20%</strong>
-          <input id="tab-transparency" type="range" min="0" max="80" step="1" value="20" aria-label="Прозрачность нижней панели">
+          <input id="tab-transparency" type="range" min="0" max="70" step="1" value="20" aria-label="Прозрачность нижней панели">
         </div>
       </div>
       <div class="settings-group">
@@ -85,31 +113,33 @@
         <label class="settings-row toggle-row"><span><b>Иконки сервисов</b><small>Показывать логотип или значок</small></span><input type="checkbox" id="show-icons" checked><i></i></label>
       </div>
       <div class="settings-group">
-        <div class="settings-row"><span><b>Каталог сервисов</b><small id="catalog-summary">18 встроенных · 0 добавлено вами</small></span><button class="outline-button" id="open-service-catalog">Открыть</button></div>
+        <div class="settings-row"><span><b>Каталог сервисов</b><small id="catalog-summary">164 встроенных · 0 добавлено вами</small></span><button type="button" class="outline-button" id="open-service-catalog">Открыть</button></div>
       </div>
       <div class="settings-group">
-        <label class="settings-row toggle-row"><span><b>Уведомления</b><small>Настройка сохраняется; доставка появится позже</small></span><input type="checkbox" id="notifications-enabled" checked><i></i></label>
+        <label class="settings-row toggle-row"><span><b>Напоминания</b><small id="notifications-note">Напоминания при открытии приложения и в браузере</small></span><input type="checkbox" id="notifications-enabled" checked><i></i></label>
         <div class="settings-row"><span><b>Данные</b><small>Сохраняются на этом устройстве</small></span><span class="badge green">Локально</span></div>
-        <div class="settings-row"><span><b>Резервная копия</b><small>Сохранить или восстановить подписки</small></span><span class="backup-actions"><button class="outline-button" id="export-data">Экспорт</button><button class="outline-button" id="import-data-button">Импорт</button><input id="import-data" type="file" accept="application/json,.json" hidden></span></div>
+        <div class="settings-row"><span><b>Резервная копия</b><small>Сохранить или восстановить подписки</small></span><span class="backup-actions"><button type="button" class="outline-button" id="export-data">Экспорт</button><button type="button" class="outline-button" id="import-data-button">Импорт</button><input id="import-data" type="file" accept="application/json,.json" hidden></span></div>
       </div>
-      <p class="prototype-note">Курс обновляется примерно раз в сутки и сохраняется на устройстве.</p>
+      <p class="prototype-note">Курс обновляется примерно раз в сутки и сохраняется на устройстве. Без сети можно задать курс вручную.</p>
     </section>
 
     <section id="catalog-view" class="view hidden"></section>
     <section id="detail-view" class="view hidden"></section>
     <section id="form-view" class="view hidden"></section>
-    <button class="fab" id="add-button" aria-label="Добавить подписку">＋</button>
-  </main>
-  <nav class="tabbar" aria-label="Разделы">
-      <button class="tab active" data-tab="main"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1.5"/><rect x="4" y="10" width="16" height="4" rx="1.5"/><rect x="4" y="16" width="16" height="4" rx="1.5"/></svg></span><span class="tab-label">Подписки</span></button>
-      <button class="tab" data-tab="archive"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z"/><path d="M3 4h18v3.5H3zM9 11h6"/></svg></span><span class="tab-label">Архив</span></button>
-      <button class="tab" data-tab="settings"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></span><span class="tab-label">Настройки</span></button>
+    <button type="button" class="fab" id="add-button" aria-label="Добавить подписку">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <nav class="tabbar" aria-label="Разделы">
+      <button type="button" class="tab active" data-tab="main"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1.5"/><rect x="4" y="10" width="16" height="4" rx="1.5"/><rect x="4" y="16" width="16" height="4" rx="1.5"/></svg></span><span class="tab-label">Подписки</span></button>
+      <button type="button" class="tab" data-tab="archive"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5z"/><path d="M3 4h18v3.5H3zM9 11h6"/></svg></span><span class="tab-label">Архив</span></button>
+      <button type="button" class="tab" data-tab="settings"><span class="tab-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg></span><span class="tab-label">Настройки</span></button>
     </nav>
-  <div id="toast" class="toast" role="status"></div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="dialog-root"></div>
   <script src="service-catalog.js?v=2"></script>
-  <script src="i18n.js?v=3"></script>
-  <script src="app.js?v=25"></script>
+  <script src="i18n.js?v=4"></script>
+  <script src="app.js?v=50"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body>
 </html>

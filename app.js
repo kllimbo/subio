@@ -155,25 +155,6 @@ function schedulePushSync(){
   },1800);
 }
 
-function waitForOneSignal(timeout=20000){
-  if(window.SubioOneSignal)return Promise.resolve(window.SubioOneSignal);
-  if(window.SubioOneSignalError)return Promise.reject(new Error('sdk-init-failed'));
-  return new Promise((resolve,reject)=>{
-    const finish=error=>{
-      clearTimeout(timer);
-      window.removeEventListener('subio-onesignal-ready',ready);
-      window.removeEventListener('subio-onesignal-error',failed);
-      if(error)reject(error);
-      else resolve(window.SubioOneSignal||null);
-    };
-    const timer=setTimeout(()=>finish(),timeout);
-    function ready(){finish()}
-    function failed(){finish(new Error(window.SubioOneSignalError==='sdk-load-failed'?'sdk-load-failed':'sdk-init-failed'))}
-    window.addEventListener('subio-onesignal-ready',ready,{once:true});
-    window.addEventListener('subio-onesignal-error',failed,{once:true});
-  });
-}
-
 function waitForPushSubscription(oneSignal,timeout=18000){
   const subscription=oneSignal?.User?.PushSubscription;
   if(subscription?.optedIn&&subscription.id)return Promise.resolve(subscription.id);
@@ -841,12 +822,20 @@ function updateNotificationsNote(){
   const el=$('#notifications-note');
   if(!el)return;
   const enableButton=$('#enable-push-button');
-  if(enableButton)enableButton.classList.toggle('hidden',!!window.SubioOneSignal?.User?.PushSubscription?.optedIn||('Notification' in window&&Notification.permission==='denied'));
+  const isSubscribed=!!window.SubioOneSignal?.User?.PushSubscription?.optedIn;
+  const permissionDenied='Notification' in window&&Notification.permission==='denied';
+  if(enableButton){
+    enableButton.classList.toggle('hidden',isSubscribed||permissionDenied);
+    enableButton.disabled=!window.SubioOneSignal&&!window.SubioOneSignalError;
+    enableButton.textContent=window.SubioOneSignal||window.SubioOneSignalError?'Подключить push-уведомления':'Подключаем push…';
+  }
   if(window.SubioOneSignalError){
     el.textContent='Сервис push не запустился. Обновите страницу и попробуйте ещё раз';
+  }else if(!window.SubioOneSignal){
+    el.textContent='Подключаем службу уведомлений…';
   }else if(state.notificationsEnabled===false){
     el.textContent='Напоминания выключены';
-  }else if(window.SubioOneSignal?.User?.PushSubscription?.optedIn){
+  }else if(isSubscribed){
     el.textContent='Push-напоминания включены · отправка в 09:00';
   }else if(!('serviceWorker' in navigator)||!window.isSecureContext){
     el.textContent='Для push-напоминаний откройте приложение по защищённому адресу';
@@ -860,16 +849,21 @@ function updateNotificationsNote(){
 
 async function enablePushNotifications(){
   const checkbox=$('#notifications-enabled');
+  const oneSignal=window.SubioOneSignal;
+  if(!oneSignal){
+    if(checkbox)checkbox.checked=state.notificationsEnabled!==false;
+    toast(window.SubioOneSignalError?'OneSignal не запустился. Обновите страницу':'Служба уведомлений ещё запускается. Подождите и нажмите ещё раз');
+    return false;
+  }
   state.notificationsEnabled=true;
   try{
-    const oneSignal=await waitForOneSignal();
-    if(!oneSignal)throw new Error('sdk-not-ready');
-    if(!await oneSignal.Notifications.isPushSupported()){
+    if(window.SubioPushSupported===false){
       const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
       const standalone=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
       throw new Error(ios&&!standalone?'ios-home-screen':'unsupported');
     }
-    await oneSignal.User.PushSubscription.optIn();
+    const optInRequest=oneSignal.User.PushSubscription.optIn();
+    await optInRequest;
     const subscriptionId=await waitForPushSubscription(oneSignal);
     if(!subscriptionId)throw new Error('not-subscribed');
     await syncPushReminders(oneSignal);

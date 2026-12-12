@@ -15,6 +15,12 @@
   <script id="onesignal-sdk" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
+    const oneSignalInitTimeout = setTimeout(() => {
+      if (!window.SubioOneSignal) {
+        window.SubioOneSignalError = 'sdk-timeout';
+        window.dispatchEvent(new Event('subio-onesignal-error'));
+      }
+    }, 20000);
     OneSignalDeferred.push(async function(OneSignal) {
       try {
         await OneSignal.init({
@@ -24,18 +30,28 @@
           welcomeNotification: { disable: true }
         });
         window.SubioOneSignal = OneSignal;
+        try {
+          window.SubioPushSupported = await OneSignal.Notifications.isPushSupported();
+        } catch (error) {
+          window.SubioPushSupported = null;
+          console.warn('Не удалось проверить поддержку push:', error);
+        }
+        clearTimeout(oneSignalInitTimeout);
+        delete window.SubioOneSignalError;
         window.dispatchEvent(new Event('subio-onesignal-ready'));
         OneSignal.User.PushSubscription.addEventListener('change', () => {
           window.dispatchEvent(new Event('subio-onesignal-change'));
         });
         window.dispatchEvent(new Event('subio-onesignal-change'));
       } catch (error) {
+        clearTimeout(oneSignalInitTimeout);
         window.SubioOneSignalError = error?.message || 'initialization-failed';
         console.error('OneSignal initialization failed:', error);
         window.dispatchEvent(new Event('subio-onesignal-error'));
       }
     });
     document.querySelector('#onesignal-sdk').addEventListener('error', () => {
+      clearTimeout(oneSignalInitTimeout);
       window.SubioOneSignalError = 'sdk-load-failed';
       window.dispatchEvent(new Event('subio-onesignal-error'));
     });

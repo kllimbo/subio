@@ -47,6 +47,10 @@ async function loadLocalIconIndex(){
 
 const STORAGE_KEY='subscription-prototype-v1';
 const NOTIFIED_KEY_PREFIX='subscription-notified-';
+const PUSH_DEVICE_KEY='subio-push-device-v1';
+const PUSH_SYNC_URL='/api/sync-reminders';
+let pushSyncTimer;
+let lastPushSyncPayload='';
 const DAY=86400000;
 const SUPPORTED_CURRENCIES=['RUB','USD','EUR'];
 const appLanguage=()=>state?.language==='ru'||state?.language==='en'?state.language:(/^ru(?:-|$)/i.test(navigator.language||'')?'ru':'en');
@@ -76,6 +80,100 @@ function svgIcon(name){
     bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>'
   };
   return icons[name]||'';
+}
+
+function getPushDeviceId(){
+  try{
+    let id=localStorage.getItem(PUSH_DEVICE_KEY);
+    if(!id){id=crypto.randomUUID();localStorage.setItem(PUSH_DEVICE_KEY,id)}
+    return id;
+  }catch{return''}
+}
+
+function buildPushReminderJobs(){
+  const jobs=[],now=Date.now(),limit=now+366*DAY;
+  for(const sub of state.subscriptions){
+    if(sub.archived||!['active','trial','cancelled'].includes(sub.status))continue;
+    let date=subscriptionDate(sub);
+    if(!isValidDateKey(date))continue;
+    const alerts=[...new Set((Array.isArray(sub.alerts)?sub.alerts:[]).filter(n=>[0,1,2].includes(n)))];
+    if(!alerts.length)continue;
+    const recurring=sub.status==='active'&&sub.auto===true&&sub.period!=='once';
+    let guard=0;
+    while(guard++<1100){
+      const eventTime=new Date(`${date}T12:00:00`).getTime();
+      if(!Number.isFinite(eventTime)||eventTime>limit+3*DAY)break;
+      if(date>=iso(0)){
+        for(const alert of alerts){
+          const localReminder=new Date(`${date}T09:00:00`);
+          localReminder.setDate(localReminder.getDate()-alert);
+          localReminder.setHours(9,0,0,0);
+          const dueAt=localReminder.getTime();
+          if(dueAt<=now+60000||dueAt>limit)continue;
+          const whenEn=alert===0?'today':`in ${alert} ${alert===1?'day':'days'}`;
+          const when=appLanguage()==='en'?whenEn:(alert===0?'сегодня':`через ${alert} ${plural(alert,['день','дня','дней'])}`);
+          const service=subscriptionName(sub);
+          const amount=sub.status==='trial'?'':` · ${money(sub.price,sub.currency)}`;
+          const title=sub.status==='trial'?(appLanguage()==='en'?'Trial ending':'Заканчивается пробный период'):(appLanguage()==='en'?'Subscription renewal':'Скоро списание за подписку');
+          const body=sub.status==='trial'
+            ?(appLanguage()==='en'?`${service}: trial ends ${when}`:`${service}: пробный период заканчивается ${when}`)
+            :(appLanguage()==='en'?`${service}: renewal ${when}${amount}`:`${service}: продление ${when}${amount}`);
+          const titleEn=sub.status==='trial'?'Trial ending':'Subscription renewal';
+          const bodyEn=sub.status==='trial'?`${service}: trial ends ${whenEn}`:`${service}: renewal ${whenEn}${amount}`;
+          jobs.push({id:`${sub.id}:${date}:${alert}`,dueAt:new Date(dueAt).toISOString(),title,titleEn,body,bodyEn,url:location.origin+'/'});
+        }
+      }
+      if(!recurring)break;
+      const next=advanceDate(date,sub);
+      if(next===date||!isValidDateKey(next))break;
+      date=next;
+    }
+    if(jobs.length>=1600)return jobs.slice(0,1600);
+  }
+  return jobs;
+}
+
+async function syncPushReminders(oneSignal=window.SubioOneSignal){
+  const deviceId=getPushDeviceId();
+  if(!deviceId)return false;
+  const subscription=oneSignal?.User?.PushSubscription;
+  const subscriptionId=state.notificationsEnabled!==false&&subscription?.optedIn?subscription.id:null;
+  const payload={deviceId,subscriptionId:subscriptionId||null,enabled:!!subscriptionId,jobs:subscriptionId?buildPushReminderJobs():[]};
+  const serialized=JSON.stringify(payload);
+  if(serialized===lastPushSyncPayload)return true;
+  const response=await fetch(PUSH_SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:serialized,credentials:'same-origin'});
+  if(!response.ok)throw new Error(`Push schedule sync failed (${response.status})`);
+  lastPushSyncPayload=serialized;
+  return true;
+}
+
+function schedulePushSync(){
+  clearTimeout(pushSyncTimer);
+  pushSyncTimer=setTimeout(()=>{
+    if(!getPushDeviceId())return;
+    syncPushReminders().catch(error=>console.warn('Не удалось обновить расписание push-напоминаний',error));
+  },1800);
+}
+
+function waitForOneSignal(timeout=12000){
+  if(window.SubioOneSignal)return Promise.resolve(window.SubioOneSignal);
+  return new Promise(resolve=>{
+    const timer=setTimeout(()=>{window.removeEventListener('subio-onesignal-ready',ready);resolve(null)},timeout);
+    function ready(){clearTimeout(timer);resolve(window.SubioOneSignal||null)}
+    window.addEventListener('subio-onesignal-ready',ready,{once:true});
+  });
+}
+
+function waitForPushSubscription(oneSignal,timeout=18000){
+  const subscription=oneSignal?.User?.PushSubscription;
+  if(subscription?.optedIn&&subscription.id)return Promise.resolve(subscription.id);
+  return new Promise(resolve=>{
+    const finish=id=>{clearTimeout(timer);subscription?.removeEventListener('change',changed);resolve(id||null)};
+    const changed=event=>{const current=event.current||{};if(current.optedIn&&current.id)finish(current.id)};
+    const timer=setTimeout(()=>finish(null),timeout);
+    subscription?.addEventListener('change',changed);
+    if(subscription?.optedIn&&subscription.id)finish(subscription.id);
+  });
 }
 
 const initialData=()=>({
@@ -108,6 +206,7 @@ let state;
 function save(){
   try{
     localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    schedulePushSync();
     return true;
   }catch{
     toast('Не удалось сохранить: память браузера заполнена');
@@ -674,6 +773,7 @@ function getDueReminders(){
 }
 
 function sendBrowserNotifications(items){
+  if(window.SubioOneSignal?.User?.PushSubscription?.optedIn)return;
   if(!items.length||state.notificationsEnabled===false||!('Notification' in window)||Notification.permission!=='granted')return;
   const today=iso(0);
   const storageKey=NOTIFIED_KEY_PREFIX+today;
@@ -730,17 +830,76 @@ function renderReminders(){
 function updateNotificationsNote(){
   const el=$('#notifications-note');
   if(!el)return;
+  const enableButton=$('#enable-push-button');
+  if(enableButton)enableButton.classList.toggle('hidden',state.notificationsEnabled===false||!!window.SubioOneSignal?.User?.PushSubscription?.optedIn||('Notification' in window&&Notification.permission==='denied'));
   if(state.notificationsEnabled===false){
     el.textContent='Напоминания выключены';
+  }else if(window.SubioOneSignal?.User?.PushSubscription?.optedIn){
+    el.textContent='Push-напоминания включены · отправка в 09:00';
+  }else if(!('serviceWorker' in navigator)||!window.isSecureContext){
+    el.textContent='Для push-напоминаний откройте приложение по защищённому адресу';
   }else if('Notification' in window&&Notification.permission==='denied'){
-    el.textContent='Включены в приложении; системные уведомления запрещены';
-  }else if('Notification' in window&&Notification.permission==='granted'){
-    el.textContent='Напоминания включены в приложении и браузере';
+    el.textContent='Разрешите уведомления для сайта в настройках браузера';
   }else{
-    el.textContent='Напоминания при открытии приложения и в браузере';
+    el.textContent='Разрешите push-уведомления, чтобы получать их при закрытом приложении';
   }
   translateSubtree(el);
 }
+
+async function enablePushNotifications(){
+  const checkbox=$('#notifications-enabled');
+  state.notificationsEnabled=true;
+  try{
+    const oneSignal=await waitForOneSignal();
+    if(!oneSignal)throw new Error('sdk-not-ready');
+    if(!await oneSignal.Notifications.isPushSupported()){
+      const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const standalone=navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+      throw new Error(ios&&!standalone?'ios-home-screen':'unsupported');
+    }
+    await oneSignal.User.PushSubscription.optIn();
+    const subscriptionId=await waitForPushSubscription(oneSignal);
+    if(!subscriptionId)throw new Error('not-subscribed');
+    await syncPushReminders(oneSignal);
+    save();
+    updateNotificationsNote();
+    renderReminders();
+    toast('Push-напоминания включены');
+    return true;
+  }catch(error){
+    try{await window.SubioOneSignal?.User?.PushSubscription?.optOut()}catch{}
+    state.notificationsEnabled=false;
+    checkbox.checked=false;
+    save();
+    updateNotificationsNote();
+    toast(error.message==='ios-home-screen'?'На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда':error.message==='unsupported'?'Этот браузер не поддерживает push-уведомления':error.message==='sdk-not-ready'?'Подождите немного, обновите страницу и повторите':'Не удалось включить push. Проверьте разрешение браузера и повторите');
+    return false;
+  }
+}
+
+$('#enable-push-button').onclick=()=>enablePushNotifications();
+$('#notifications-enabled').onchange=async e=>{
+  if(e.target.checked){await enablePushNotifications();return}
+  state.notificationsEnabled=false;
+  const oneSignal=window.SubioOneSignal;
+  try{await oneSignal?.User?.PushSubscription?.optOut()}catch{}
+  try{await syncPushReminders(oneSignal)}catch(error){console.warn('Не удалось отменить push-напоминания',error)}
+  save();
+  updateNotificationsNote();
+  renderReminders();
+  toast('Напоминания выключены');
+};
+
+window.addEventListener('subio-onesignal-ready',()=>{
+  updateNotificationsNote();
+  if(state.notificationsEnabled!==false)schedulePushSync();
+});
+window.addEventListener('subio-onesignal-change',()=>{
+  updateNotificationsNote();
+  schedulePushSync();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedulePushSync()});
+window.addEventListener('online',schedulePushSync);
 
 function cardMarkup(s){
   const date=subscriptionDate(s),days=daysUntil(date);
@@ -1323,16 +1482,6 @@ $('#show-period').onchange=e=>{state.showPeriod=e.target.checked;save();renderLi
 $('#show-comment').onchange=e=>{state.showComment=e.target.checked;save();renderList()};
 $('#show-icons').onchange=e=>{state.showIcons=e.target.checked;save();render()};
 $('#language-mode').onchange=e=>{state.language=e.target.value;save();render();if(document.body.classList.contains('catalog-open'))openServiceCatalog()};
-$('#notifications-enabled').onchange=async e=>{
-  state.notificationsEnabled=e.target.checked;
-  if(state.notificationsEnabled&&'Notification' in window&&Notification.permission==='default'){
-    try{await Notification.requestPermission()}catch{}
-  }
-  save();
-  updateNotificationsNote();
-  renderReminders();
-  toast(e.target.checked?'Напоминания включены в приложении':'Напоминания выключены');
-};
 $('#tab-transparency').oninput=e=>{
   state.navTransparency=Math.min(70,Math.max(0,Number(e.target.value)));
   $('#tab-transparency-value').textContent=state.navTransparency+'%';

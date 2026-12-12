@@ -494,6 +494,8 @@ input:focus, textarea:focus, select:focus {
 .settings-row:last-child { border-bottom: 0; }
 .settings-row b { display: block; font-size: 13px; font-weight: 600; }
 .settings-row small { display: block; color: #647386; font-size: 11px; margin-top: 4px; line-height: 1.35; }
+.push-enable-row { padding: 0 14px 12px; }
+.push-enable-row .hidden { display: none; }
 .settings-row select { border: 0; background: #f3f7fa; border-radius: 9px; padding: 8px; color: #475567; font-size: 12px; max-width: 142px; }
 .settings-title { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #68788a; font-weight: 700; padding: 14px 14px 5px; }
 

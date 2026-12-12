@@ -777,6 +777,7 @@ function getDueReminders(){
 }
 
 function sendBrowserNotifications(items){
+  if(!['ready','error'].includes(window.SubioOneSignalStatus))return;
   if(window.SubioOneSignal?.User?.PushSubscription?.optedIn)return;
   if(!items.length||state.notificationsEnabled===false||!('Notification' in window)||Notification.permission!=='granted')return;
   const today=iso(0);
@@ -942,6 +943,7 @@ window.addEventListener('subio-onesignal-ready',()=>{
     save();
   }
   updateNotificationsNote();
+  renderReminders();
   if(state.notificationsEnabled!==false)schedulePushSync();
 });
 window.addEventListener('subio-onesignal-change',()=>{
@@ -954,7 +956,10 @@ window.addEventListener('subio-onesignal-change',()=>{
   updateNotificationsNote();
   schedulePushSync();
 });
-window.addEventListener('subio-onesignal-error',updateNotificationsNote);
+window.addEventListener('subio-onesignal-error',()=>{
+  updateNotificationsNote();
+  renderReminders();
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedulePushSync()});
 window.addEventListener('online',schedulePushSync);
 

@@ -15,8 +15,10 @@
   <script id="onesignal-sdk" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.SubioOneSignalStatus = 'loading';
     const oneSignalInitTimeout = setTimeout(() => {
       if (!window.SubioOneSignal) {
+        window.SubioOneSignalStatus = 'error';
         window.SubioOneSignalError = 'sdk-timeout';
         window.dispatchEvent(new Event('subio-onesignal-error'));
       }
@@ -36,6 +38,7 @@
           window.SubioPushSupported = null;
           console.warn('Не удалось проверить поддержку push:', error);
         }
+        window.SubioOneSignalStatus = 'ready';
         clearTimeout(oneSignalInitTimeout);
         delete window.SubioOneSignalError;
         window.dispatchEvent(new Event('subio-onesignal-ready'));
@@ -45,6 +48,7 @@
         window.dispatchEvent(new Event('subio-onesignal-change'));
       } catch (error) {
         clearTimeout(oneSignalInitTimeout);
+        window.SubioOneSignalStatus = 'error';
         window.SubioOneSignalError = error?.message || 'initialization-failed';
         console.error('OneSignal initialization failed:', error);
         window.dispatchEvent(new Event('subio-onesignal-error'));
@@ -52,6 +56,7 @@
     });
     document.querySelector('#onesignal-sdk').addEventListener('error', () => {
       clearTimeout(oneSignalInitTimeout);
+      window.SubioOneSignalStatus = 'error';
       window.SubioOneSignalError = 'sdk-load-failed';
       window.dispatchEvent(new Event('subio-onesignal-error'));
     });
@@ -184,7 +189,7 @@
   <div id="dialog-root"></div>
   <script src="service-catalog.js?v=2"></script>
   <script src="i18n.js?v=4"></script>
-  <script src="app.js?v=53"></script>
+  <script src="app.js?v=54"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body>
 </html>

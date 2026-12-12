@@ -25,7 +25,7 @@ async function sendOne(subscriptionId, job, appId, apiKey) {
 }
 
 export default async () => {
-  const appId = process.env.ONESIGNAL_APP_ID || "0187c105-6aea-4a3e-b804-ceb145c9d80c";
+  const appId = process.env.ONESIGNAL_APP_ID || "be9a5cbe-fc03-4c48-a595-2195caf6cf95";
   const apiKey = process.env.ONESIGNAL_REST_API_KEY;
   if (!apiKey) {
     console.error("ONESIGNAL_REST_API_KEY is missing");

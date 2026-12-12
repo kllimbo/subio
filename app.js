@@ -51,6 +51,7 @@ const PUSH_DEVICE_KEY='subio-push-device-v1';
 const PUSH_SYNC_URL='/api/sync-reminders';
 let pushSyncTimer;
 let lastPushSyncPayload='';
+let pushReminderSyncError=false;
 const DAY=86400000;
 const SUPPORTED_CURRENCIES=['RUB','USD','EUR'];
 const appLanguage=()=>state?.language==='ru'||state?.language==='en'?state.language:(/^ru(?:-|$)/i.test(navigator.language||'')?'ru':'en');
@@ -140,11 +141,23 @@ async function syncPushReminders(oneSignal=window.SubioOneSignal){
   const subscriptionId=state.notificationsEnabled!==false&&subscription?.optedIn?subscription.id:null;
   const payload={deviceId,subscriptionId:subscriptionId||null,enabled:!!subscriptionId,jobs:subscriptionId?buildPushReminderJobs():[]};
   const serialized=JSON.stringify(payload);
-  if(serialized===lastPushSyncPayload)return true;
-  const response=await fetch(PUSH_SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:serialized,credentials:'same-origin'});
-  if(!response.ok)throw new Error(`Push schedule sync failed (${response.status})`);
-  lastPushSyncPayload=serialized;
-  return true;
+  if(serialized===lastPushSyncPayload){
+    pushReminderSyncError=false;
+    updateNotificationsNote();
+    return true;
+  }
+  try{
+    const response=await fetch(PUSH_SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:serialized,credentials:'same-origin'});
+    if(!response.ok)throw new Error(`Push schedule sync failed (${response.status})`);
+    lastPushSyncPayload=serialized;
+    pushReminderSyncError=false;
+    updateNotificationsNote();
+    return true;
+  }catch(error){
+    pushReminderSyncError=true;
+    updateNotificationsNote();
+    throw error;
+  }
 }
 
 function schedulePushSync(){
@@ -830,11 +843,17 @@ function updateNotificationsNote(){
     enableButton.textContent=window.SubioOneSignal||window.SubioOneSignalError?'Подключить push-уведомления':'Подключаем push…';
   }
   if(window.SubioOneSignalError){
-    el.textContent='Сервис push не запустился. Обновите страницу и попробуйте ещё раз';
+    const error=String(window.SubioOneSignalError).toLowerCase();
+    if(error.includes('app not configured for web push'))el.textContent='В OneSignal не включена веб-платформа для этого сайта';
+    else if(error.includes('serviceworker')||error.includes('service worker')||error.includes('scope'))el.textContent='OneSignal не нашёл service worker. Проверьте файл /push/onesignal/OneSignalSDKWorker.js';
+    else if(error.includes('sdk-load-failed')||error.includes('sdk-timeout'))el.textContent='Служба уведомлений не загрузилась. Проверьте интернет и обновите страницу';
+    else el.textContent='Служба уведомлений не запустилась. Обновите страницу и попробуйте ещё раз';
   }else if(!window.SubioOneSignal){
     el.textContent='Подключаем службу уведомлений…';
   }else if(state.notificationsEnabled===false){
     el.textContent='Напоминания выключены';
+  }else if(pushReminderSyncError&&isSubscribed){
+    el.textContent='Push разрешены, но расписание напоминаний пока не сохранилось. Повторим позже';
   }else if(isSubscribed){
     el.textContent='Push-напоминания включены · отправка в 09:00';
   }else if(!('serviceWorker' in navigator)||!window.isSecureContext){
@@ -847,15 +866,27 @@ function updateNotificationsNote(){
   translateSubtree(el);
 }
 
+function pushStartupErrorMessage(error=window.SubioOneSignalError){
+  const detail=String(error?.message||error||'').toLowerCase();
+  if(detail.includes('app not configured for web push'))return 'В OneSignal не включена веб-платформа для этого сайта';
+  if(detail.includes('serviceworker')||detail.includes('service worker')||detail.includes('scope'))return 'Не найден service worker OneSignal. Проверьте его путь в настройках';
+  if(detail.includes('sdk-load-failed')||detail.includes('sdk-timeout')||detail.includes('script failed'))return 'Служба уведомлений не загрузилась. Проверьте интернет и обновите страницу';
+  if(detail==='unsupported')return 'Этот браузер не поддерживает push-уведомления';
+  if(detail==='ios-home-screen')return 'На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда';
+  if(detail==='not-subscribed')return 'Браузер не подтвердил подписку. Проверьте разрешение уведомлений и повторите';
+  return 'Не удалось включить push. Проверьте разрешение браузера и повторите';
+}
+
 async function enablePushNotifications(){
   const checkbox=$('#notifications-enabled');
   const oneSignal=window.SubioOneSignal;
   if(!oneSignal){
     if(checkbox)checkbox.checked=state.notificationsEnabled!==false;
-    toast(window.SubioOneSignalError?'OneSignal не запустился. Обновите страницу':'Служба уведомлений ещё запускается. Подождите и нажмите ещё раз');
+    toast(window.SubioOneSignalError?pushStartupErrorMessage(): 'Служба уведомлений ещё запускается. Подождите и нажмите ещё раз');
     return false;
   }
   state.notificationsEnabled=true;
+  let subscriptionId;
   try{
     if(window.SubioPushSupported===false){
       const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -864,23 +895,30 @@ async function enablePushNotifications(){
     }
     const optInRequest=oneSignal.User.PushSubscription.optIn();
     await optInRequest;
-    const subscriptionId=await waitForPushSubscription(oneSignal);
+    subscriptionId=await waitForPushSubscription(oneSignal);
     if(!subscriptionId)throw new Error('not-subscribed');
-    await syncPushReminders(oneSignal);
-    save();
-    updateNotificationsNote();
-    renderReminders();
-    toast('Push-напоминания включены');
-    return true;
   }catch(error){
-    try{await window.SubioOneSignal?.User?.PushSubscription?.optOut()}catch{}
     state.notificationsEnabled=false;
-    checkbox.checked=false;
+    if(checkbox)checkbox.checked=false;
     save();
     updateNotificationsNote();
-    toast(error.message==='ios-home-screen'?'На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда':error.message==='unsupported'?'Этот браузер не поддерживает push-уведомления':error.message==='sdk-not-ready'||error.message==='sdk-load-failed'?'Сервис уведомлений не загрузился. Проверьте подключение к интернету и обновите страницу':error.message==='sdk-init-failed'?'OneSignal не запустился. Проверьте App ID и путь service worker':'Не удалось включить push. Проверьте разрешение браузера и повторите');
+    toast(pushStartupErrorMessage(error));
     return false;
   }
+
+  state.notificationsEnabled=true;
+  if(checkbox)checkbox.checked=true;
+  save();
+  updateNotificationsNote();
+  renderReminders();
+  try{
+    await syncPushReminders(oneSignal);
+    toast('Push-напоминания включены');
+  }catch(error){
+    console.warn('Push включены, но расписание не удалось сохранить на сервере',error);
+    toast('Push разрешены, но расписание не сохранилось. Проверьте интернет и откройте приложение позже');
+  }
+  return true;
 }
 
 $('#enable-push-button').onclick=()=>enablePushNotifications();
@@ -897,10 +935,22 @@ $('#notifications-enabled').onchange=async e=>{
 };
 
 window.addEventListener('subio-onesignal-ready',()=>{
+  if(window.SubioOneSignal?.User?.PushSubscription?.optedIn&&state.notificationsEnabled===false){
+    state.notificationsEnabled=true;
+    const checkbox=$('#notifications-enabled');
+    if(checkbox)checkbox.checked=true;
+    save();
+  }
   updateNotificationsNote();
   if(state.notificationsEnabled!==false)schedulePushSync();
 });
 window.addEventListener('subio-onesignal-change',()=>{
+  if(window.SubioOneSignal?.User?.PushSubscription?.optedIn&&state.notificationsEnabled===false){
+    state.notificationsEnabled=true;
+    const checkbox=$('#notifications-enabled');
+    if(checkbox)checkbox.checked=true;
+    save();
+  }
   updateNotificationsNote();
   schedulePushSync();
 });

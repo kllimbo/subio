@@ -25,7 +25,7 @@
       try {
         await OneSignal.init({
           appId: "be9a5cbe-fc03-4c48-a595-2195caf6cf95",
-          serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js",
+          serviceWorkerPath: "/push/onesignal/OneSignalSDKWorker.js",
           serviceWorkerParam: { scope: "/push/onesignal/" },
           welcomeNotification: { disable: true }
         });
@@ -184,7 +184,7 @@
   <div id="dialog-root"></div>
   <script src="service-catalog.js?v=2"></script>
   <script src="i18n.js?v=4"></script>
-  <script src="app.js?v=52"></script>
+  <script src="app.js?v=53"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body>
 </html>

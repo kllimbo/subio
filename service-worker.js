@@ -1,11 +1,11 @@
-const CACHE = 'subscriptions-shell-v51';
+const CACHE = 'subscriptions-shell-v52';
 const APP_FILES = [
   './',
   './index.html',
   './app.css?v=51',
   './service-catalog.js?v=2',
   './i18n.js?v=4',
-  './app.js?v=51',
+  './app.js?v=52',
   './manifest.webmanifest',
   './icons/subio-180.png',
   './icons/subio-192.png',

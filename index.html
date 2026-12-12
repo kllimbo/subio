@@ -12,22 +12,32 @@
   <link rel="icon" href="icons/subio-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="icons/subio-180.png" sizes="180x180">
   <link rel="stylesheet" href="app.css?v=51">
-  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script id="onesignal-sdk" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "be9a5cbe-fc03-4c48-a595-2195caf6cf95",
-        serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js",
-        serviceWorkerParam: { scope: "/push/onesignal/" },
-        welcomeNotification: { disable: true }
-      });
-      window.SubioOneSignal = OneSignal;
-      window.dispatchEvent(new Event('subio-onesignal-ready'));
-      OneSignal.User.PushSubscription.addEventListener('change', () => {
+      try {
+        await OneSignal.init({
+          appId: "be9a5cbe-fc03-4c48-a595-2195caf6cf95",
+          serviceWorkerPath: "push/onesignal/OneSignalSDKWorker.js",
+          serviceWorkerParam: { scope: "/push/onesignal/" },
+          welcomeNotification: { disable: true }
+        });
+        window.SubioOneSignal = OneSignal;
+        window.dispatchEvent(new Event('subio-onesignal-ready'));
+        OneSignal.User.PushSubscription.addEventListener('change', () => {
+          window.dispatchEvent(new Event('subio-onesignal-change'));
+        });
         window.dispatchEvent(new Event('subio-onesignal-change'));
-      });
-      window.dispatchEvent(new Event('subio-onesignal-change'));
+      } catch (error) {
+        window.SubioOneSignalError = error?.message || 'initialization-failed';
+        console.error('OneSignal initialization failed:', error);
+        window.dispatchEvent(new Event('subio-onesignal-error'));
+      }
+    });
+    document.querySelector('#onesignal-sdk').addEventListener('error', () => {
+      window.SubioOneSignalError = 'sdk-load-failed';
+      window.dispatchEvent(new Event('subio-onesignal-error'));
     });
   </script>
 </head>
@@ -158,7 +168,7 @@
   <div id="dialog-root"></div>
   <script src="service-catalog.js?v=2"></script>
   <script src="i18n.js?v=4"></script>
-  <script src="app.js?v=51"></script>
+  <script src="app.js?v=52"></script>
   <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
 </body>
 </html>

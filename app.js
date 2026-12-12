@@ -155,12 +155,22 @@ function schedulePushSync(){
   },1800);
 }
 
-function waitForOneSignal(timeout=12000){
+function waitForOneSignal(timeout=20000){
   if(window.SubioOneSignal)return Promise.resolve(window.SubioOneSignal);
-  return new Promise(resolve=>{
-    const timer=setTimeout(()=>{window.removeEventListener('subio-onesignal-ready',ready);resolve(null)},timeout);
-    function ready(){clearTimeout(timer);resolve(window.SubioOneSignal||null)}
+  if(window.SubioOneSignalError)return Promise.reject(new Error('sdk-init-failed'));
+  return new Promise((resolve,reject)=>{
+    const finish=error=>{
+      clearTimeout(timer);
+      window.removeEventListener('subio-onesignal-ready',ready);
+      window.removeEventListener('subio-onesignal-error',failed);
+      if(error)reject(error);
+      else resolve(window.SubioOneSignal||null);
+    };
+    const timer=setTimeout(()=>finish(),timeout);
+    function ready(){finish()}
+    function failed(){finish(new Error(window.SubioOneSignalError==='sdk-load-failed'?'sdk-load-failed':'sdk-init-failed'))}
     window.addEventListener('subio-onesignal-ready',ready,{once:true});
+    window.addEventListener('subio-onesignal-error',failed,{once:true});
   });
 }
 
@@ -831,8 +841,10 @@ function updateNotificationsNote(){
   const el=$('#notifications-note');
   if(!el)return;
   const enableButton=$('#enable-push-button');
-  if(enableButton)enableButton.classList.toggle('hidden',state.notificationsEnabled===false||!!window.SubioOneSignal?.User?.PushSubscription?.optedIn||('Notification' in window&&Notification.permission==='denied'));
-  if(state.notificationsEnabled===false){
+  if(enableButton)enableButton.classList.toggle('hidden',!!window.SubioOneSignal?.User?.PushSubscription?.optedIn||('Notification' in window&&Notification.permission==='denied'));
+  if(window.SubioOneSignalError){
+    el.textContent='Сервис push не запустился. Обновите страницу и попробуйте ещё раз';
+  }else if(state.notificationsEnabled===false){
     el.textContent='Напоминания выключены';
   }else if(window.SubioOneSignal?.User?.PushSubscription?.optedIn){
     el.textContent='Push-напоминания включены · отправка в 09:00';
@@ -872,7 +884,7 @@ async function enablePushNotifications(){
     checkbox.checked=false;
     save();
     updateNotificationsNote();
-    toast(error.message==='ios-home-screen'?'На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда':error.message==='unsupported'?'Этот браузер не поддерживает push-уведомления':error.message==='sdk-not-ready'?'Подождите немного, обновите страницу и повторите':'Не удалось включить push. Проверьте разрешение браузера и повторите');
+    toast(error.message==='ios-home-screen'?'На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда':error.message==='unsupported'?'Этот браузер не поддерживает push-уведомления':error.message==='sdk-not-ready'||error.message==='sdk-load-failed'?'Сервис уведомлений не загрузился. Проверьте подключение к интернету и обновите страницу':error.message==='sdk-init-failed'?'OneSignal не запустился. Проверьте App ID и путь service worker':'Не удалось включить push. Проверьте разрешение браузера и повторите');
     return false;
   }
 }
@@ -898,6 +910,7 @@ window.addEventListener('subio-onesignal-change',()=>{
   updateNotificationsNote();
   schedulePushSync();
 });
+window.addEventListener('subio-onesignal-error',updateNotificationsNote);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedulePushSync()});
 window.addEventListener('online',schedulePushSync);
 

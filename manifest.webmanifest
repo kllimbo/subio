@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Подписки — учёт расходов",
-  "short_name": "Подписки",
+  "name": "Subio",
+  "short_name": "Subio",
   "description": "Личный список подписок и предстоящих платежей",
   "lang": "ru",
   "start_url": "./",

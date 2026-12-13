@@ -1,3 +1,7 @@
+for(const type of ['gesturestart','gesturechange']){
+  document.addEventListener(type,event=>event.preventDefault(),{passive:false});
+}
+
 const CATALOG = [
   {name:'Яндекс Плюс',nameEn:'Yandex Plus',searchAliases:['яндекс плюс'],url:'https://plus.yandex.ru',logo:'Я',a:'#fff0c2',b:'#ffe09a',ink:'#d27a00'},
   {name:'СберПрайм',nameEn:'SberPrime',searchAliases:['сбер прайм'],url:'https://sberprime.sber.ru',logo:'С',a:'#d8f8e8',b:'#a9ebc7',ink:'#168953',localIconFirst:true},
@@ -316,8 +320,8 @@ function translateSubtree(root=document.body){
 function applyAppLanguage(){
   const lang=appLanguage();
   document.documentElement.lang=lang;
-  document.title=lang==='ru'?'Подписки — личный учёт':'Subscriptions — personal tracker';
-  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content',lang==='ru'?'Подписки':'Subscriptions');
+  document.title=lang==='ru'?'Subio — личный учёт подписок':'Subio — subscription tracker';
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content','Subio');
   translateSubtree(document.body);
 }
 

@@ -52,6 +52,7 @@ const PUSH_SYNC_URL='/api/sync-reminders';
 let pushSyncTimer;
 let lastPushSyncPayload='';
 let pushReminderSyncError=false;
+let pushReminderScheduledCount=null;
 const DAY=86400000;
 const SUPPORTED_CURRENCIES=['RUB','USD','EUR'];
 const appLanguage=()=>state?.language==='ru'||state?.language==='en'?state.language:(/^ru(?:-|$)/i.test(navigator.language||'')?'ru':'en');
@@ -110,7 +111,7 @@ function buildPushReminderJobs(){
           localReminder.setDate(localReminder.getDate()-alert);
           localReminder.setHours(9,0,0,0);
           const dueAt=localReminder.getTime();
-          if(dueAt<=now+60000||dueAt>limit)continue;
+          if(dueAt<now-12*60*60*1000||dueAt>limit)continue;
           const whenEn=alert===0?'today':`in ${alert} ${alert===1?'day':'days'}`;
           const when=appLanguage()==='en'?whenEn:(alert===0?'сегодня':`через ${alert} ${plural(alert,['день','дня','дней'])}`);
           const service=subscriptionName(sub);
@@ -121,7 +122,7 @@ function buildPushReminderJobs(){
             :(appLanguage()==='en'?`${service}: renewal ${when}${amount}`:`${service}: продление ${when}${amount}`);
           const titleEn=sub.status==='trial'?'Trial ending':'Subscription renewal';
           const bodyEn=sub.status==='trial'?`${service}: trial ends ${whenEn}`:`${service}: renewal ${whenEn}${amount}`;
-          jobs.push({id:`${sub.id}:${date}:${alert}`,dueAt:new Date(dueAt).toISOString(),title,titleEn,body,bodyEn,url:location.origin+'/'});
+          jobs.push({id:`v2:${sub.id}:${date}:${alert}`,dueAt:new Date(dueAt).toISOString(),title,titleEn,body,bodyEn,url:location.origin+'/'});
         }
       }
       if(!recurring)break;
@@ -149,12 +150,16 @@ async function syncPushReminders(oneSignal=window.SubioOneSignal){
   try{
     const response=await fetch(PUSH_SYNC_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:serialized,credentials:'same-origin'});
     if(!response.ok)throw new Error(`Push schedule sync failed (${response.status})`);
+    const result=await response.json();
+    if(result?.ok!==true||!Number.isInteger(result.scheduled)||result.scheduled<0)throw new Error('Push schedule response was invalid');
     lastPushSyncPayload=serialized;
+    pushReminderScheduledCount=result.scheduled;
     pushReminderSyncError=false;
     updateNotificationsNote();
     return true;
   }catch(error){
     pushReminderSyncError=true;
+    pushReminderScheduledCount=null;
     updateNotificationsNote();
     throw error;
   }
@@ -855,8 +860,12 @@ function updateNotificationsNote(){
     el.textContent='Напоминания выключены';
   }else if(pushReminderSyncError&&isSubscribed){
     el.textContent='Push разрешены, но расписание напоминаний пока не сохранилось. Повторим позже';
+  }else if(isSubscribed&&pushReminderScheduledCount===null){
+    el.textContent=appLanguage()==='en'?'Push enabled · checking schedule…':'Push разрешены · проверяем расписание…';
+  }else if(isSubscribed&&pushReminderScheduledCount===0){
+    el.textContent=appLanguage()==='en'?'Push enabled, but no upcoming reminders are queued':'Push включены, но будущих напоминаний нет';
   }else if(isSubscribed){
-    el.textContent='Push-напоминания включены · отправка в 09:00';
+    el.textContent=appLanguage()==='en'?`Push reminders enabled · sends at 09:00 · queued: ${pushReminderScheduledCount}`:`Push-напоминания включены · отправка в 09:00 · в очереди: ${pushReminderScheduledCount}`;
   }else if(!('serviceWorker' in navigator)||!window.isSecureContext){
     el.textContent='Для push-напоминаний откройте приложение по защищённому адресу';
   }else if('Notification' in window&&Notification.permission==='denied'){

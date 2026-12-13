@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 
 const SITE_ORIGIN = "https://cute-cat-e823d8.netlify.app";
+const GRACE_PERIOD_MS = 12 * 60 * 60 * 1000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const responseHeaders = {
   "Access-Control-Allow-Origin": SITE_ORIGIN,
@@ -21,7 +22,7 @@ function validJob(job, now) {
   try { if (new URL(job.url).origin !== SITE_ORIGIN) return false; } catch { return false; }
   if (typeof job.dueAt !== "string") return false;
   const due = Date.parse(job.dueAt);
-  return Number.isFinite(due) && new Date(due).toISOString() === job.dueAt && due > now - 60_000 && due < now + 367 * 86_400_000;
+  return Number.isFinite(due) && new Date(due).toISOString() === job.dueAt && due > now - GRACE_PERIOD_MS && due < now + 367 * 86_400_000;
 }
 
 export default async (request) => {

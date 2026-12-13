@@ -18,10 +18,18 @@ async function sendOne(subscriptionId, job, appId, apiKey) {
       url: job.url,
     }),
   });
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 500);
-    throw new Error(`OneSignal ${response.status}: ${detail}`);
+  const raw = await response.text();
+  let result;
+  try { result = JSON.parse(raw); } catch { result = null; }
+  if (!response.ok) throw new Error(`OneSignal ${response.status}: ${raw.slice(0, 500)}`);
+  if (!result || typeof result.id !== "string" || !result.id.trim()) {
+    const detail = result?.errors ?? raw;
+    throw new Error(`OneSignal created no notification: ${JSON.stringify(detail).slice(0, 500)}`);
   }
+  if (result.errors || (Number.isFinite(result.recipients) && result.recipients < 1)) {
+    throw new Error(`OneSignal did not confirm the target subscription: ${JSON.stringify(result.errors ?? result.recipients).slice(0, 500)}`);
+  }
+  return { id: result.id, recipients: result.recipients };
 }
 
 export default async () => {
@@ -37,6 +45,8 @@ export default async () => {
   const { blobs } = await schedules.list({ prefix: "device-" });
   const now = Date.now();
   let sentCount = 0;
+  let dueCount = 0;
+  let failedCount = 0;
 
   for (const blob of blobs) {
     if (sentCount >= MAX_SENDS_PER_RUN) break;
@@ -56,14 +66,17 @@ export default async () => {
       if (dueAt > now) { remaining.push(job); continue; }
       if (sentIds[job.id]) { changed = true; continue; }
       if (dueAt < now - GRACE_PERIOD_MS) { changed = true; continue; }
+      dueCount++;
 
       try {
-        await sendOne(record.subscriptionId, job, appId, apiKey);
+        const result = await sendOne(record.subscriptionId, job, appId, apiKey);
+        console.info(`[send-reminders] OneSignal accepted notification ${result.id}; recipients=${result.recipients ?? "unknown"}`);
         sentIds[job.id] = now;
         await sentStore.setJSON(sentKey, { ids: sentIds });
         sentCount++;
         changed = true;
       } catch (error) {
+        failedCount++;
         console.error(`Push send failed for ${blob.key}:`, error.message);
         remaining.push(job);
       }
@@ -75,6 +88,7 @@ export default async () => {
     }
   }
 
+  console.info(`[send-reminders] devices=${blobs.length} due=${dueCount} sent=${sentCount} failed=${failedCount}`);
   return new Response(`Sent ${sentCount} reminder(s)`);
 };
 

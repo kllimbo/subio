@@ -1,4 +1,4 @@
-import { reportError } from '../core/errors.js';
+import { startOfflineWorker } from './offline-worker.js';
 import { defaultAppId } from '../../config/push.js';
 function initConnections() {
   let sdk,
@@ -127,14 +127,7 @@ function initConnections() {
   });
   workers.addEventListener('controllerchange', warm);
   window.addEventListener('online', warm);
-  workers
-    .register('./service-worker.js', { updateViaCache: 'none' })
-    .then((reg) => {
-      window.dispatchEvent(new CustomEvent('subio-registration', { detail: reg }));
-      return workers.ready;
-    })
-    .then(warm)
-    .catch((error) => reportError('worker-registration', error));
+  startOfflineWorker(workers, warm);
 }
 
 export { initConnections };

@@ -360,5 +360,9 @@
   "date_week": "+7 дней",
   "date_month": "+Месяц",
   "days_ahead": "через {days} {unit}",
-  "days_left": "До удаления: {days} {unit}"
+  "days_left": "До удаления: {days} {unit}",
+  "offline_loading": "Загрузка…",
+  "offline_failed": "Ошибка установки",
+  "offline_retry": "Повторить установку",
+  "cached_version": "Сохранённая версия"
 }

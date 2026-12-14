@@ -65,13 +65,42 @@ async function disabled() {
   return paused;
 }
 
+// Compare the original build bytes. Only the known Netlify comment and public
+// badge may be added by the CDN. Always serve the untouched HTTP response.
+async function checkedEntry() {
+  const page = await fetch(entry, { cache: 'reload', signal: AbortSignal.timeout(20000) });
+  if (!page.ok || !/^text\/html\b/i.test(page.headers.get('content-type') || ''))
+    throw Error('Invalid startup page');
+  const html = await page.clone().text();
+  async function matches(text) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return 'sha256-' + btoa(String.fromCharCode(...new Uint8Array(bytes))) === shell.get(entry);
+  }
+  if (await matches(html)) return page;
+  const original = html
+    .replace(
+      /^<!-- This site is hosted on Netlify\. Anyone can build and deploy a site\n +like this one for free: https:\/\/netlify\.new\/\?[a-zA-Z0-9_=&%-]+\n +Netlify hosting facts for this site: static\/SSR served via Netlify Edge\. -->\n/m,
+      '',
+    )
+    .replace(
+      /<script async src="\/\.netlify\/scripts\/hud\?variant=public" data-nf-variant="public" data-netlify-site-id="[a-f0-9-]{36}" data-app-host="app\.netlify\.com" data-account-tier="[a-z-]+"><\/script>\n\n?$/,
+      '',
+    );
+  if (!(await matches(original))) throw Error('Startup page version mismatch');
+  return page;
+}
 async function precacheApp() {
   if (!shell.has(entry)) throw Error('Build before serving');
+  const page = await checkedEntry();
   const cache = await caches.open(CACHE);
-  // addAll commits the batch only if every response passes its integrity check.
+  // The new worker cannot activate until both writes finish. A failed
+  // installation never removes the previous worker's versioned cache.
   await cache.addAll(
-    [...shell].map(([url, integrity]) => new Request(url, { cache: 'reload', integrity })),
+    [...shell]
+      .filter(([url]) => url !== entry)
+      .map(([url, integrity]) => new Request(url, { cache: 'reload', integrity })),
   );
+  await cache.put(entry, page);
 }
 async function warm() {
   if (await disabled()) return 0;
@@ -121,6 +150,11 @@ async function command(type) {
     return;
   }
   if (type === 'status') return status();
+  if (type === 'repair') return precacheApp();
+  if (type === 'check-shell') {
+    const keys = new Set((await (await caches.open(CACHE)).keys()).map((r) => r.url));
+    return [...shell.keys()].every((url) => keys.has(url));
+  }
   if (type === 'remove-logos') return setLogos(false);
   if (type === 'restore-logos') return setLogos(true);
   if (type === 'refresh' || type === 'clear') {
@@ -183,7 +217,10 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(target);
       if (cached) return cached;
-      const response = await fetch(target, { integrity: shell.get(target), cache: 'reload' });
+      const response =
+        target === entry
+          ? await checkedEntry()
+          : await fetch(target, { integrity: shell.get(target), cache: 'reload' });
       if (response.ok) await cache.put(target, response.clone());
       return response;
     })(),

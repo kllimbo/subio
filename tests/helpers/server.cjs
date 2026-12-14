@@ -19,7 +19,7 @@ function fixture(changeDirectory = true) {
     files.filter((f) => !fs.existsSync(path.join(root, 'icons', f))),
     [],
   );
-  return http
+  const server = http
     .createServer((request, response) => {
       const file =
         decodeURIComponent(new URL(request.url, 'http://localhost').pathname.slice(1)) || 'index.html';
@@ -27,8 +27,10 @@ function fixture(changeDirectory = true) {
       if (!full.startsWith(root + path.sep) || !fs.statSync(full, { throwIfNoEntry: false })?.isFile())
         return response.writeHead(404).end();
       response.setHeader('Content-Type', types[file.split('.').pop()] || 'image/jpeg');
-      response.end(fs.readFileSync(full));
+      const bytes = fs.readFileSync(full);
+      response.end(server.transform?.(file, bytes) ?? bytes);
     })
     .listen(0, '127.0.0.1');
+  return server;
 }
 module.exports = { fixture };

@@ -360,5 +360,9 @@
   "date_week": "+7 days",
   "date_month": "+1 month",
   "days_ahead": "in {days} days",
-  "days_left": "{days} {unit} until deletion"
+  "days_left": "{days} {unit} until deletion",
+  "offline_loading": "Downloading…",
+  "offline_failed": "Installation failed",
+  "offline_retry": "Retry installation",
+  "cached_version": "Cached version"
 }

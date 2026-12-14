@@ -9,6 +9,9 @@ import { backupNote, exportBackup } from '../storage/backup.js';
 function initOffline() {
   const sw = navigator.serviceWorker;
 
+  let phase = import.meta.env.DEV || !sw ? 'unsupported' : 'loading',
+    repairing = false,
+    cacheIncomplete = false;
   let registration,
     applying = false,
     waiting,
@@ -22,14 +25,14 @@ function initOffline() {
     bar.classList.toggle('hidden', !waiting);
     install.disabled = applying;
   }
-  function request(type, worker = sw?.controller) {
+  function request(type, worker = sw?.controller, timeout = 60000) {
     return new Promise((resolve, reject) => {
       if (!worker) return reject(Error('No controller'));
       const channel = new MessageChannel();
       const timer = setTimeout(() => {
         channel.port1.close();
         reject(Error('Timeout'));
-      }, 60000);
+      }, timeout);
       channel.port1.onmessage = ({ data }) => {
         clearTimeout(timer);
         channel.port1.close();
@@ -39,6 +42,54 @@ function initOffline() {
       worker.postMessage(type, [channel.port2]);
     });
   }
+  function retryInstall() {
+    if (!navigator.onLine || repairing) return;
+    if (registration?.waiting) {
+      showUpdate();
+      panelMessage(translate('install_the_pending_update_first'));
+      return;
+    }
+    if (!sw?.controller || (phase === 'failed' && !cacheIncomplete)) {
+      window.dispatchEvent(new Event('subio-retry-install'));
+    } else repair();
+  }
+  async function repair() {
+    if (
+      repairing ||
+      !sw?.controller ||
+      !navigator.onLine ||
+      registration?.waiting ||
+      registration?.installing
+    )
+      return;
+    repairing = true;
+    refreshPanel();
+    try {
+      await request('repair');
+      cacheIncomplete = false;
+      phase = 'ready';
+    } catch (error) {
+      reportError('worker-repair', error);
+      phase = 'failed';
+    } finally {
+      repairing = false;
+      refreshPanel();
+    }
+  }
+  async function checkShell() {
+    if (!navigator.onLine || !sw?.controller || repairing) return;
+    try {
+      cacheIncomplete = !(await request('check-shell', sw.controller, 5000));
+      if (cacheIncomplete) await repair();
+    } catch (error) {
+      reportError('worker-check', error);
+    }
+  }
+  window.addEventListener('subio-install', ({ detail }) => {
+    phase = detail;
+    refreshPanel();
+    if (detail === 'ready') checkShell();
+  });
   install.onclick = async () => {
     if (!waiting || applying) return;
     if (!canReload()) {
@@ -56,6 +107,7 @@ function initOffline() {
     }
   };
   sw?.addEventListener('controllerchange', () => {
+    refreshPanel();
     if (applying && canReload()) {
       location.reload();
       return;
@@ -111,12 +163,14 @@ function initOffline() {
   checkStorage();
   $('[data-tab=settings]').addEventListener('click', checkStorage);
   window.addEventListener('online', () => {
+    checkShell();
     registration?.update().catch((error) => reportError('worker-update', error));
     refreshPanel();
   });
   window.addEventListener('offline', refreshPanel);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
+      if (navigator.onLine) checkShell();
       if (navigator.onLine) registration?.update().catch((error) => reportError('worker-update', error));
       checkStorage();
     }
@@ -135,7 +189,7 @@ function initOffline() {
     if (!panel) return;
     const id = ++generation;
     const [info, estimate, persistent] = await Promise.all([
-      request('status').catch(() => null),
+      request('status', sw?.controller, 12000).catch(() => null),
       navigator.storage?.estimate?.().catch(() => null),
       navigator.storage?.persisted?.().catch(() => null),
     ]);
@@ -147,8 +201,37 @@ function initOffline() {
     } catch (error) {
       reportError('services/offline', error);
     }
+    const loading = repairing || phase === 'loading';
+    const problem = phase === 'failed' || (!loading && !info?.ready && phase !== 'unsupported');
+    const state = !navigator.onLine
+      ? 'offline'
+      : loading
+        ? 'loading'
+        : problem
+          ? 'failed'
+          : info?.ready
+            ? 'ready'
+            : 'unsupported';
+    panel.dataset.state = state;
+    const retry = $('#offline-retry');
+    retry.hidden = !problem || loading;
+    retry.disabled = busy || !navigator.onLine;
     const rows = [
-      [translate('offline_startup'), info?.ready ? translate('ready') : unavailable],
+      [
+        translate('offline_startup'),
+        translate(
+          {
+            loading: 'offline_loading',
+            failed: 'offline_failed',
+            ready: 'ready',
+            offline: 'offline',
+            unsupported: 'unavailable',
+          }[state],
+        ),
+      ],
+      ...((state === 'offline' || state === 'failed') && info?.ready
+        ? [[translate('cached_version'), translate('ready')]]
+        : []),
       [translate('built_in_icons'), info ? info.count + ' / ' + info.total : unavailable],
       [translate('app_cache'), info ? formatSize(info.bytes) : '—'],
       [
@@ -224,6 +307,9 @@ function initOffline() {
       translate('offline_data') +
       '</h3><dl id="offline-stats"></dl>' +
       '<p id="offline-policy"></p><div role="status" id="offline-message"></div>' +
+      '<button hidden class="outline-button" id="offline-retry">' +
+      translate('offline_retry') +
+      '</button>' +
       '<button hidden class="outline-button" id="persist-storage">' +
       translate('request_persistent_storage') +
       '</button>' +
@@ -237,6 +323,7 @@ function initOffline() {
       '<button class="secondary-button" id="offline-close">' +
       translate('close') +
       '</button></section></div>';
+    $('#offline-retry').onclick = retryInstall;
     $('#offline-close').onclick = () => root.replaceChildren();
     $('#offline-close').focus();
     root.firstChild.onclick = (e) => {

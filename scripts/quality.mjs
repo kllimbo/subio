@@ -54,8 +54,8 @@ if (full || ['browsers', 'performance', 'e2e', 'visual'].includes(mode)) {
     const files = {
       visual: ['visual.spec'],
       performance: ['load.spec'],
-      e2e: ['flow.spec', 'time.spec'],
-      browsers: ['flow.spec', 'time.spec'],
+      e2e: ['flow.spec', 'time.spec', 'install.spec'],
+      browsers: ['flow.spec', 'time.spec', 'install.spec'],
     };
     run('Браузерные сценарии', [
       'node_modules/@playwright/test/cli.js',

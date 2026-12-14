@@ -23,7 +23,8 @@
     "test:performance": "node scripts/quality.mjs performance",
     "test:all": "node scripts/quality.mjs all",
     "release:check": "node scripts/quality.mjs release",
-    "test:install": "node scripts/install-browsers.mjs"
+    "test:install": "node scripts/install-browsers.mjs",
+    "test:published": "node scripts/check-published.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "11.1.13"
@@ -42,7 +43,7 @@
     "vite": "8.4.2",
     "vitest": "5.1.2"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "engines": {
     "node": ">=22.13.0"
   }

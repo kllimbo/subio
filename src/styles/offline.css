@@ -110,3 +110,23 @@ body:is(.form-open, .catalog-open) #update-bar {
   color: var(--due-week);
   font-size: 13px;
 }
+
+#offline-panel[data-state='ready'] #offline-stats div:first-child dd {
+  color: #08734c;
+}
+#offline-panel[data-state='loading'] #offline-stats div:first-child dd {
+  color: var(--due-soon);
+}
+#offline-panel:is([data-state='failed'], [data-state='offline']) #offline-stats div:first-child dd {
+  color: #b21b2f;
+}
+html[data-theme='dark'] #offline-panel[data-state='ready'] #offline-stats div:first-child dd {
+  color: #64dfb4;
+}
+html[data-theme='dark']
+  #offline-panel:is([data-state='failed'], [data-state='offline'])
+  #offline-stats
+  div:first-child
+  dd {
+  color: #ff929c;
+}

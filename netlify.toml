@@ -1,7 +1,16 @@
 [build]
   publish = "dist"
-  command = "npm install --no-audit --no-fund && npm run build"
+  command = "npm run build"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://cdn.onesignal.com; style-src 'self' 'unsafe-inline' https://cdn.onesignal.com; img-src 'self' data: blob: https:; connect-src 'self' https://open.er-api.com https://onesignal.com https://*.onesignal.com https://*.os.tc; frame-src 'self' https://*.onesignal.com https://*.os.tc; worker-src 'self' blob:; font-src 'self' data: https://cdn.onesignal.com"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"

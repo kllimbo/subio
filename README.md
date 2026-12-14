@@ -1,4 +1,27 @@
-# Подписки / Subscription Tracker
+# Subio · Подписки / Subscription Tracker
+
+## Автоматическое тестирование
+
+Для новой копии выполните **npm ci**, затем **npm run test:install**. Полный локальный запуск доступен через **Проверить Subio.cmd** или **npm run release:check**. Быстрая проверка логики выполняется командой **npm run test:quick**. Откройте reports/latest.html для просмотра последнего отчёта. [Все команды и диагностика](docs/TESTING.md).
+
+## Разработка
+
+Требуются Node.js от 22.13 и npm. Для проверок нужен Chrome. При первом запуске установите зависимости командой **npm ci**. Используйте адрес, который напечатал Vite.
+
+| Команда | Назначение |
+| --- | --- |
+| npm run dev | Разработка на этом компьютере без регистрации фонового обработчика приложения |
+| npm run preview | Локальный просмотр рабочей сборки с офлайн-режимом |
+| npm run build:staging | Промежуточная сборка в dist-staging |
+| npm run build | Рабочая сборка в dist |
+| npm run check | Проверка кода, типов, форматирования, семь групп тестов и контроль рабочей сборки |
+| npm run smoke | Запуск трёх режимов в Chrome с заблокированными внешними запросами |
+
+Настройки окружения описаны в [.env.example](.env.example). Переменные VITE_ попадают в браузер. Для разработки и staging без VITE_ONESIGNAL_APP_ID подключение SDK отключено. Для production сохранён прежний публичный идентификатор по умолчанию. При замене согласуйте VITE_ONESIGNAL_APP_ID с ONESIGNAL_APP_ID на сервере. ONESIGNAL_REST_API_KEY храните только в серверном окружении. SUBIO_ORIGIN задаёт адрес приложения для сервера. При смене VITE_RATES_URL проверьте разрешённые адреса в netlify.toml.
+
+Для переноса проекта нужны исходники вместе с netlify/functions, config и файлами сборки. Папка dist содержит только клиент. Локальный Vite не запускает функции Netlify. Для обновления установленной версии сохраните исходный адрес сайта и пути обоих обработчиков.
+
+[Архитектура](docs/ARCHITECTURE.md) · [Ревью](docs/CODE_REVIEW.md) · [Проверки](docs/TESTING.md) · [Планы](docs/ROADMAP.md) · [Отложено](docs/DEFERRED.md) · [Изменения](CHANGELOG.md)
 
 **Все подписки, даты продления и ежемесячные расходы — в одном месте.**
 
@@ -27,13 +50,19 @@
 
 ### Хранение данных и приватность
 
-Подписки и пользовательский каталог хранятся в браузере на устройстве. Приложение не требует аккаунта и не отправляет список подписок на сервер. Автоматическая синхронизация между устройствами пока не реализована.
+Подписки, каталог и настройки хранятся в IndexedDB в браузере без регистрации. При первом запуске приложение переносит данные из localStorage. Вкладки одного браузера и профиля получают изменения друг друга. Между устройствами синхронизации нет.
+
+Удалённые записи хранятся 30 дней в разделе «Архив → Недавно удалённые». Они исключены из расчётов и расписания напоминаний. Удаление записи не отменяет подписку у поставщика. Корзина не включается в JSON. Очистка хранилища сайта удаляет локальные данные и ключ устройства. Сначала отключите напоминания при наличии сети и экспортируйте копию. Файл JSON содержит личные данные без шифрования. В нём нет ключа устройства.
+
+При включённых push сервер Netlify получает идентификаторы устройства, пользователя OneSignal и подписки, хеш токена, расписание и тексты напоминаний. При подключении сервер сверяет подписку через OneSignal. В обычном режиме текст содержит название сервиса и для платежей сумму. Включите «Скрывать детали push», чтобы отправлять общий текст. Изменение применяется после успешной синхронизации. Уже переданные уведомления отозвать нельзя. Комментарии в расписание не входят.
+
+OneSignal получает идентификатор подписки и текст при отправке. Netlify очищает историю отправок старше 30 дней ежедневно. После синхронизации отключения удаляются задания, идентификатор подписки и история отправок. Для проверки прав остаются идентификатор устройства, хеш его ключа и время изменения. Если синхронизация не завершилась, на сервере может оставаться предыдущее расписание. Перед очисткой данных проверьте статус в настройках. При большой очереди первыми сохраняются ближайшие события. Открывайте приложение для пополнения очереди.
 
 При загрузке интернет-значка браузер обращается к внешнему сервису значков, передавая адрес сайта сервиса. Курс валют запрашивается отдельно у внешнего API. Названия подписок, цены и комментарии в эти запросы не включаются.
 
 После первой загрузки через HTTPS оболочка приложения и встроенные значки кэшируются. Данные о курсе валют загружаются отдельно; без сети используется последний сохранённый курс.
 
-Файлы резервных значков лежат в папке `icons`, а их список для офлайн-кэша — в `icons/manifest.json`. Новое изображение нужно добавить в этот список. Если имя файла не совпадает с названием сервиса, соответствие задаётся в `LOCAL_ICON_ALIASES` в `app.js`.
+Изображения находятся в `public/icons`. Укажите имя файла в поле `icon` записи в `src/catalog/services.json`. Сборка создаёт список значков автоматически.
 
 ### Установка на iPhone
 
@@ -48,7 +77,8 @@
 Нужен установленный Node.js. В PowerShell из папки проекта выполните:
 
 ~~~powershell
-node preview-server.js
+npm ci
+npm run preview
 ~~~
 
 Затем откройте в браузере адрес http://127.0.0.1:4173/.
@@ -87,13 +117,19 @@ The app is a PWA — a web app that can be added to a phone’s Home Screen. No 
 
 ### Data and privacy
 
-Subscriptions and the custom service catalog are stored in the browser on the device. The app does not require an account and does not send the subscription list to an app server. Automatic sync between devices is not available yet.
+Subscriptions, settings and the catalog are stored in IndexedDB after migration from localStorage. Tabs in the same browser profile share changes. There is no account or cross-device sync.
+
+Deleted entries remain in Archive → Recently deleted for 30 days. They are excluded from totals, reminder schedules and JSON exports. Deleting an entry does not cancel service with the provider. Clearing site storage removes local data and the device key. Disable reminders online and export a backup first. The JSON file contains unencrypted personal data and excludes the device key.
+
+With push enabled, Netlify receives device, OneSignal user and subscription IDs, a token hash, reminder times and texts. The server verifies the subscription through OneSignal. OneSignal receives the subscription ID and message when sending. Messages normally include service names and payment amounts. Enable “Hide push details” for generic messages. Changes take effect after successful sync. Previously sent messages cannot be recalled. Comments are excluded.
+
+Netlify prunes delivery records older than 30 days daily. Disabling reminders clears the queue, subscription ID and receipts after successful sync. The device ID, key hash and update time remain for authorization. A failed sync can leave previous reminders active. Check the status before clearing storage. Large queues prioritize upcoming events. Reopen the app to refill them.
 
 When loading an online icon, the browser contacts an external icon service and sends the service website URL. Exchange rates are requested separately from an external API. Subscription names, prices, and comments are not included in these requests.
 
 After the first HTTPS visit, the app shell and built-in icons are cached. Exchange-rate data is fetched separately; the latest saved rate is used when the device is offline.
 
-Fallback icon files live in `icons`; `icons/manifest.json` lists the files that should be cached for offline use. Add new image filenames there. If a filename differs from its service name, define the alias in `LOCAL_ICON_ALIASES` in `app.js`.
+Store icons in `public/icons` and specify the filename in the `icon` field in `src/catalog/services.json`. The build generates the offline manifest.
 
 ### Add to iPhone Home Screen
 
@@ -108,7 +144,8 @@ The website must be hosted over HTTPS for PWA installation and offline caching. 
 Node.js must be installed. In PowerShell, from the project folder, run:
 
 ~~~powershell
-node preview-server.js
+npm ci
+npm run preview
 ~~~
 
 Then open http://127.0.0.1:4173/ in a browser.

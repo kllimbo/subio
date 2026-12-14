@@ -1,0 +1,68 @@
+@media (prefers-reduced-motion: no-preference) {
+  .tabbar::before {
+    transition: transform 0.24s var(--ease-out);
+  }
+  .tab,
+  .tab-icon,
+  .pill,
+  .currency-switch button,
+  .outline-button,
+  .icon-button,
+  .sort-button,
+  .primary-button,
+  .fab {
+    transition:
+      scale 0.12s ease,
+      background-color 0.16s,
+      color 0.16s,
+      border-color 0.16s,
+      box-shadow 0.16s;
+  }
+  :is(
+    .pill,
+    .icon-button,
+    .sort-button,
+    .outline-button,
+    .primary-button,
+    .currency-switch button
+  ):active {
+    scale: 0.96;
+  }
+  .view:not(.hidden, .swipe-current, .swipe-underlay) {
+    animation: reveal 0.19s var(--ease-out);
+  }
+  :is(#detail-view, #form-view, #catalog-view):not(.hidden, .swipe-current, .swipe-underlay) {
+    animation-duration: 0.25s;
+  }
+  .dialog,
+  .fab:not(.hidden),
+  .new-card {
+    animation: pop-in 0.22s var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-icon,
+  .toggle-row i,
+  .toggle-row i:after,
+  .subscription-card,
+  .toast {
+    transition: none;
+  }
+}
+html[data-theme='dark'] .detail-row span:first-child {
+  color: var(--secondary-ink);
+}
+html[data-theme='dark'] :is(.back-button, .form-cancel, .plain-button) {
+  color: #89d1ff;
+}
+html[data-theme='dark'] .form-field :is(input, select, textarea) {
+  border-radius: 8px;
+  padding-inline: 7px;
+}
+html[data-theme='dark'] .segmented button.selected {
+  background: #106b9e;
+  color: white;
+}
+.primary-button {
+  background: linear-gradient(110deg, #087cbf, #066db6);
+}

@@ -1,0 +1,201 @@
+/* Keep card prices clear of the floating action and the dock. */
+.phone-shell:has(#add-button:not(.hidden)):has(#empty-state.hidden) > #main-view:not(.swipe-underlay) {
+  margin-bottom: calc(env(safe-area-inset-bottom) + 172px);
+  padding-bottom: 8px;
+  scroll-padding-block: 8px;
+}
+
+/* Search, list tools and action sheets */
+.search-row {
+  position: relative;
+}
+#search-input {
+  padding-right: 44px;
+}
+#search-input::-webkit-search-cancel-button {
+  display: none;
+}
+#clear-search {
+  position: absolute;
+  right: 3px;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  font-size: 22px;
+  color: var(--secondary-ink);
+}
+#search-input:placeholder-shown + #clear-search {
+  display: none;
+}
+.list-tools {
+  display: flex;
+  gap: 8px;
+}
+.list-tools .chosen {
+  box-shadow: inset 0 0 0 2px var(--blue);
+}
+.list-tools :disabled {
+  opacity: 0.4;
+}
+#filters {
+  flex-wrap: wrap;
+}
+#archive-count {
+  margin-bottom: 12px;
+}
+.choice-layer {
+  align-items: end;
+  padding: 12px 12px max(14px, env(safe-area-inset-bottom));
+}
+.choice-layer .choice-sheet {
+  padding: 18px 14px 12px;
+  width: min(100%, 410px);
+  max-height: 85vh;
+  overflow: auto;
+}
+.choice-sheet button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  min-height: 44px;
+  font-size: 15px;
+}
+.choice-sheet button[aria-pressed='true'] {
+  color: var(--due-week);
+  background: #229eef18;
+  font-weight: bold;
+}
+.choice-sheet button[aria-pressed='true']::after {
+  content: '✓';
+  float: right;
+}
+.choice-sheet button.cancel {
+  margin-top: 8px;
+  text-align: center;
+  background: #829bb421;
+}
+.choice-sheet p {
+  margin: 8px 10px;
+}
+.duplicate-open {
+  margin-bottom: 12px;
+  width: 100%;
+}
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--panel-radius);
+}
+.swipe-row article {
+  position: relative;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.swipe-row article img {
+  pointer-events: none;
+}
+.swipe-row:focus-within {
+  outline: 2px solid var(--blue);
+}
+.row-actions:not([hidden]) {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  justify-content: end;
+}
+.row-actions button {
+  color: white;
+  background: #436581;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  width: 82px;
+  padding: 4px;
+}
+.row-actions [data-quick='delete'] {
+  background: #bd3544;
+}
+.row-actions [data-quick='edit'] {
+  background: #096ead;
+  width: 92px;
+  margin-right: auto;
+}
+.row-actions[data-side='edit'] button:not([data-quick='edit']),
+.row-actions[data-side='manage'] [data-quick='edit'] {
+  display: none;
+}
+@keyframes mark-card {
+  from {
+    border-color: var(--blue);
+    box-shadow: inset 0 0 0 2px var(--blue);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-row:not(.dragging) article {
+    transition:
+      translate 0.18s var(--ease-out),
+      transform 0.12s;
+  }
+  .swipe-row .highlight-card {
+    animation: mark-card 1.2s ease-out;
+  }
+  .swipe-row .highlight-card.new-card {
+    animation:
+      pop-in 0.22s var(--ease-out),
+      mark-card 1.2s ease-out;
+  }
+}
+.toast.show:has(button) {
+  pointer-events: auto;
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 12px;
+  padding-block: 6px;
+}
+.toast button {
+  background: transparent;
+  color: #91dcff;
+  border: 0;
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 40px;
+}
+.toast:not(.show) {
+  visibility: hidden;
+}
+.form-field:has(.field-error),
+.form-field:has(.date-picks) {
+  flex-wrap: wrap;
+}
+.field-error {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--due-late);
+}
+.form-field:has([aria-invalid='true']) {
+  box-shadow: inset 3px 0 var(--due-late);
+}
+.date-picks {
+  display: flex;
+  flex: 0 0 100%;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.date-picks button {
+  flex: 1;
+  border: 0;
+  border-radius: 9px;
+  color: var(--due-week);
+  background: #229eef17;
+  font-size: 11px;
+  min-height: 34px;
+  white-space: nowrap;
+  padding: 5px;
+}

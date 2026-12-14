@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.test-dist/
+.local-history/
+reports/
+.env*
+!.env.example
+.netlify/
+*.log
+.playwright/
+coverage/
+
+dist-staging/
+
+.browsers/

@@ -1,0 +1,42 @@
+.archive-switch {
+  display: flex;
+  width: 100%;
+}
+.archive-switch button {
+  flex: 1 1 auto;
+  min-height: 38px;
+  font-size: 13px;
+}
+.archive-switch button.selected {
+  background: #097ab9;
+}
+#archive-hint {
+  display: block;
+  margin: 10px 3px 16px;
+  line-height: 1.45;
+}
+.trash-entry {
+  margin: 0;
+  padding: 13px;
+}
+.trash-info,
+.trash-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.trash-info strong {
+  font-size: 13px;
+  max-width: 35%;
+  overflow-wrap: anywhere;
+}
+.trash-actions {
+  margin-top: 12px;
+}
+.trash-actions button {
+  flex: 1;
+  min-height: 39px;
+  height: auto;
+  padding: 8px 4px;
+  font-size: 12px;
+}

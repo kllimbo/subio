@@ -1,0 +1,31 @@
+.search-row {
+  display: flex;
+  gap: 8px;
+  margin: -6px 0 16px;
+}
+.search-row input,
+.field-control {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #e1e8f0;
+  border-radius: 14px;
+  background: #fff;
+  padding: 12px 14px;
+  outline: none;
+  color: var(--ink);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #8ed2f8 !important;
+  box-shadow: 0 0 0 3px rgba(28, 159, 231, 0.12);
+}
+
+.plain-button {
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 600;
+}

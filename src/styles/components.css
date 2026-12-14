@@ -1,0 +1,223 @@
+/* Shared surfaces and interaction states */
+:root {
+  --panel-radius: 17px;
+  --control-radius: 12px;
+  --secondary-ink: #53677a;
+  --due-week: #086eaa;
+  --due-soon: #a45204;
+  --due-late: #b52b35;
+  --today-fill: #fff1dd;
+  --ease-out: cubic-bezier(0.2, 0.72, 0.24, 1);
+}
+html[data-theme='dark'] {
+  --secondary-ink: #b9cad9;
+  --due-week: #86cdff;
+  --due-soon: #ffbd77;
+  --due-late: #ff959b;
+  --today-fill: #49311d;
+}
+.subscription-card,
+.settings-group,
+.detail-summary,
+.form-group,
+.monthly-card,
+.reminders-banner {
+  border-radius: var(--panel-radius);
+  box-shadow: var(--shadow);
+}
+.outline-button,
+.settings-row select,
+.icon-button,
+.sort-button,
+.dialog-actions button {
+  border-radius: var(--control-radius);
+}
+.monthly-card {
+  background: linear-gradient(115deg, #e5f5ff, #d9eefe);
+  border-color: #cce6f8;
+}
+html[data-theme='dark'] .monthly-card {
+  background: linear-gradient(115deg, #173b54, #193145);
+  border-color: #315470;
+}
+.monthly-heading.wide-total {
+  flex-wrap: wrap;
+}
+#monthly-total,
+.card-price {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#monthly-total {
+  max-width: 100%;
+  min-width: 0;
+}
+.rate-note,
+.monthly-card .muted {
+  color: #475f74;
+}
+html[data-theme='dark'] .monthly-card .muted {
+  color: #bfdaee;
+}
+.currency-switch button.selected,
+html[data-theme='dark'] .currency-switch button.selected {
+  background: #097ab9;
+}
+.currency-switch button {
+  color: var(--secondary-ink);
+}
+.pill.selected {
+  color: #076da7;
+}
+.subscription-card {
+  padding-block: 14px;
+}
+.card-title-line {
+  flex-wrap: wrap;
+  gap: 5px 7px;
+}
+.card-title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.card-price {
+  flex: 0 0 auto;
+  max-width: 33%;
+  white-space: normal;
+}
+.card-price small,
+.card-comment,
+.card-subtitle,
+.settings-row small,
+.prototype-note {
+  color: var(--secondary-ink);
+}
+.card-chevron {
+  margin-left: -6px;
+  flex-shrink: 0;
+}
+.status-chip,
+.badge.green {
+  color: #087347;
+}
+.status-chip.trial {
+  color: #06689f;
+}
+.status-chip.cancelled {
+  color: #974808;
+}
+html[data-theme='dark'] .status-chip:not(.trial, .cancelled, .done),
+html[data-theme='dark'] .badge.green {
+  background: #153f36;
+  color: #82e6b9;
+}
+html[data-theme='dark'] .status-chip.trial {
+  background: #164362;
+  color: #9bdbff;
+}
+html[data-theme='dark'] .status-chip.cancelled {
+  background: #48301f;
+  color: #ffc187;
+}
+#subscriptions-list .is-week .card-subtitle {
+  color: var(--due-week);
+}
+#subscriptions-list :is(.is-soon, .is-today) .card-subtitle {
+  color: var(--due-soon);
+  font-weight: 600;
+}
+#subscriptions-list .is-today .card-subtitle {
+  width: fit-content;
+  padding: 2px 6px;
+  background: var(--today-fill);
+  border-radius: 6px;
+}
+#subscriptions-list .is-overdue .card-subtitle {
+  color: var(--due-late);
+}
+#settings-view .settings-title {
+  color: var(--secondary-ink);
+  margin: 0;
+  padding: 15px 14px 2px;
+}
+#settings-view .settings-row:has(.backup-actions) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.backup-actions {
+  gap: 8px;
+}
+.backup-actions button {
+  flex: 1;
+  min-height: 38px;
+}
+#settings-view .prototype-note {
+  margin: 0;
+  padding: 11px 14px 14px;
+}
+#settings-view .settings-group {
+  margin-bottom: 16px;
+}
+#settings-view .settings-group:has(.prototype-note) .settings-row {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+html[data-theme='dark'] .toggle-row input:not(:checked) + i {
+  background: #506273;
+}
+html[data-theme='dark'] .form-field input::placeholder {
+  color: #98adbe;
+}
+.tabbar {
+  isolation: isolate;
+  backdrop-filter: blur(26px) saturate(1.55);
+  -webkit-backdrop-filter: blur(26px) saturate(1.55);
+  box-shadow:
+    0 8px 26px #17344f1a,
+    inset 0 1px 0 #ffffffed;
+}
+.tabbar::before {
+  content: '';
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  width: calc((100% - 18px) / 3);
+  box-sizing: border-box;
+  border: 1px solid #c4e6fb;
+  border-radius: 21px;
+  background: #e6f5ff;
+  z-index: -1;
+}
+.tabbar:has([data-tab='archive'].active)::before {
+  transform: translateX(calc(100% + 4px));
+}
+.tabbar:has([data-tab='settings'].active)::before {
+  transform: translateX(calc(200% + 8px));
+}
+html[data-theme='dark'] .tabbar::before {
+  background: #30485e;
+  border-color: #486784;
+}
+html .tabbar .tab.active,
+html[data-theme='dark'] .tabbar .tab.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}

@@ -8,62 +8,13 @@
   <meta name="apple-mobile-web-app-title" content="Subio">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Подписки — личный учёт</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/subio-192.png" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/subio-180.png" sizes="180x180">
-  <link rel="stylesheet" href="app.css?v=53">
-  <script id="onesignal-sdk" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-  <script>
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    window.SubioOneSignalStatus = 'loading';
-    const oneSignalInitTimeout = setTimeout(() => {
-      if (!window.SubioOneSignal) {
-        window.SubioOneSignalStatus = 'error';
-        window.SubioOneSignalError = 'sdk-timeout';
-        window.dispatchEvent(new Event('subio-onesignal-error'));
-      }
-    }, 20000);
-    OneSignalDeferred.push(async function(OneSignal) {
-      try {
-        await OneSignal.init({
-          appId: "be9a5cbe-fc03-4c48-a595-2195caf6cf95",
-          serviceWorkerPath: "/push/onesignal/OneSignalSDKWorker.js",
-          serviceWorkerParam: { scope: "/push/onesignal/" },
-          welcomeNotification: { disable: true }
-        });
-        window.SubioOneSignal = OneSignal;
-        try {
-          window.SubioPushSupported = await OneSignal.Notifications.isPushSupported();
-        } catch (error) {
-          window.SubioPushSupported = null;
-          console.warn('Не удалось проверить поддержку push:', error);
-        }
-        window.SubioOneSignalStatus = 'ready';
-        clearTimeout(oneSignalInitTimeout);
-        delete window.SubioOneSignalError;
-        window.dispatchEvent(new Event('subio-onesignal-ready'));
-        OneSignal.User.PushSubscription.addEventListener('change', () => {
-          window.dispatchEvent(new Event('subio-onesignal-change'));
-        });
-        window.dispatchEvent(new Event('subio-onesignal-change'));
-      } catch (error) {
-        clearTimeout(oneSignalInitTimeout);
-        window.SubioOneSignalStatus = 'error';
-        window.SubioOneSignalError = error?.message || 'initialization-failed';
-        console.error('OneSignal initialization failed:', error);
-        window.dispatchEvent(new Event('subio-onesignal-error'));
-      }
-    });
-    document.querySelector('#onesignal-sdk').addEventListener('error', () => {
-      clearTimeout(oneSignalInitTimeout);
-      window.SubioOneSignalStatus = 'error';
-      window.SubioOneSignalError = 'sdk-load-failed';
-      window.dispatchEvent(new Event('subio-onesignal-error'));
-    });
-  </script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/subio-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/icons/subio-180.png" sizes="180x180">
 </head>
 <body>
-  <main class="phone-shell">
+  <main class="phone-shell" inert style="visibility:hidden">
+    <div id="update-bar" class="hidden" role="status"><span>Доступна новая версия</span><button id="install-update" type="button">Обновить</button></div>
     <header class="topbar">
       <div>
         <p class="eyebrow" id="today-label"></p>
@@ -73,15 +24,12 @@
         <button class="icon-button" id="search-toggle" aria-label="Поиск" title="Поиск">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
         </button>
-        <button class="icon-button" id="settings-shortcut" aria-label="Настройки" title="Настройки">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"/></svg>
-        </button>
       </div>
     </header>
 
     <section id="search-row" class="search-row hidden">
       <input id="search-input" type="search" placeholder="Найти подписку" autocomplete="off">
-      <button class="plain-button" id="clear-search">Очистить</button>
+      <button class="plain-button" id="clear-search" aria-label="Очистить">×</button>
     </section>
 
     <section id="main-view" class="view">
@@ -97,16 +45,22 @@
             <button type="button" data-currency="EUR">€</button>
           </div>
         </div>
-        <div class="rate-note" id="rate-note"></div>
+        <div class="rate-note"><strong id="offline-label" class="hidden">Офлайн</strong><span id="rate-note"></span></div>
       </section>
 
+      <div id="sync-warning" class="hidden" role="status"></div>
       <section id="reminders-banner" class="reminders-banner hidden" aria-live="polite"></section>
 
       <div class="section-heading">
         <div><h2>Мои подписки</h2><span id="subscription-count" class="muted small"></span></div>
+        <div class="list-tools">
+        <button type="button" class="sort-button" id="more-filters" aria-label="Фильтры">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+        </button>
         <button class="sort-button" id="sort-button" type="button" aria-label="Изменить порядок" title="Сначала ближайшие">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m0 0-3-3m3 3 3-3M16 18V6m0 0-3 3m3-3 3 3"/></svg>
         </button>
+        </div>
       </div>
       <div class="filter-pills" id="filters">
         <button type="button" class="pill selected" data-filter="all">Все</button>
@@ -125,7 +79,12 @@
     </section>
 
     <section id="archive-view" class="view hidden">
-      <div class="section-heading"><div><span class="muted small">Подписки можно восстановить или удалить</span></div></div>
+      <div class="archive-switch segmented">
+        <button type="button" id="archive-saved" class="selected">В архиве</button>
+        <button type="button" id="archive-trash">Недавно удалённые</button>
+      </div>
+      <p class="muted small" id="archive-hint"></p>
+      <div id="archive-count" class="muted small hidden"></div>
       <section id="archive-list" class="subscription-list"></section>
       <div id="archive-empty" class="empty-state">
         <span class="empty-icon" aria-hidden="true">
@@ -137,10 +96,14 @@
     </section>
 
     <section id="settings-view" class="view hidden">
-      <div class="section-heading"><div><span class="muted small">Настройте список под себя</span></div></div>
       <div class="settings-group">
+        <h2 class="settings-title">Оформление</h2>
         <div class="settings-row"><span><b>Тема</b><small>Как оформлено приложение</small></span><select id="theme-mode" aria-label="Тема"><option value="system">Системная</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></div>
-        <div class="settings-row"><span><b>Язык приложения</b><small>Выбирается по языку устройства</small></span><select id="language-mode" aria-label="Язык приложения"><option value="system">Как в устройстве</option><option value="ru">Русский</option><option value="en">Английский</option></select></div>
+        <div class="settings-row"><span><b>Язык приложения</b><small>Выбирается по языку устройства</small></span><select id="language-mode" aria-label="Язык приложения"><option value="system">Системный</option><option value="ru">Русский</option><option value="en">Английский</option></select></div>
+      </div>
+      <div class="settings-group">
+        <h2 class="settings-title">Валюты</h2>
+        <label class="settings-row"><b>Режим курса</b><select id="rate-mode"><option value="auto">Автоматический</option><option value="manual">Ручной</option></select></label>
         <div class="settings-row">
           <span><b>Курс валют</b><small id="settings-rate">Курс ещё не загружен</small></span>
           <span class="backup-actions">
@@ -148,6 +111,10 @@
             <button type="button" class="outline-button" id="refresh-rate">Обновить</button>
           </span>
         </div>
+      <p class="prototype-note" id="rate-hint"></p>
+      </div>
+      <div class="settings-group">
+        <h2 class="settings-title">Главный экран</h2>
         <div class="settings-row"><span><b>Кнопка добавления</b><small>Расположение</small></span><select id="add-position" aria-label="Расположение кнопки добавления"><option value="right">Справа внизу</option><option value="left">Слева внизу</option><option value="center">По центру</option></select></div>
         <div class="settings-row transparency-row">
           <span><b>Прозрачность панели</b><small>0% — сплошная, 70% — прозрачная</small></span>
@@ -156,21 +123,30 @@
         </div>
       </div>
       <div class="settings-group">
-        <div class="settings-title">Поля карточки</div>
+        <h2 class="settings-title">Карточки подписок</h2>
         <label class="settings-row toggle-row"><span><b>Периодичность</b><small>Показывать на главном экране</small></span><input type="checkbox" id="show-period" checked><i></i></label>
         <label class="settings-row toggle-row"><span><b>Комментарий</b><small>Показывать комментарий на главном экране</small></span><input type="checkbox" id="show-comment"><i></i></label>
         <label class="settings-row toggle-row"><span><b>Иконки сервисов</b><small>Показывать логотип или значок</small></span><input type="checkbox" id="show-icons" checked><i></i></label>
       </div>
       <div class="settings-group">
-        <div class="settings-row"><span><b>Каталог сервисов</b><small id="catalog-summary">164 встроенных · 0 добавлено вами</small></span><button type="button" class="outline-button" id="open-service-catalog">Открыть</button></div>
+        <h2 class="settings-title">Уведомления</h2>
+        <label class="settings-row toggle-row"><span><b>Напоминания</b><small id="notifications-note">Push-напоминания даже при закрытом приложении</small></span><input type="checkbox" id="notifications-enabled" checked><i></i></label>
+        <label class="settings-row toggle-row"><span><b>Скрывать детали push</b><small>Без названий и сумм в уведомлениях. Изменение действует после синхронизации.</small></span><input type="checkbox" id="private-push"><i></i></label>
+        <div class="settings-row"><span><small>Для push Netlify и OneSignal обрабатывают идентификаторы и текст напоминаний. Netlify хранит расписание. При отключении расписание удаляется после синхронизации.</small></span></div>
+        <div class="push-enable-row"><button type="button" class="outline-button" id="enable-push-button">Подключить push-уведомления</button></div>
       </div>
       <div class="settings-group">
-        <label class="settings-row toggle-row"><span><b>Напоминания</b><small id="notifications-note">Push-напоминания даже при закрытом приложении</small></span><input type="checkbox" id="notifications-enabled" checked><i></i></label>
-        <div class="push-enable-row"><button type="button" class="outline-button" id="enable-push-button">Подключить push-уведомления</button></div>
-        <div class="settings-row"><span><b>Данные</b><small>Сохраняются на этом устройстве</small></span><span class="badge green">Локально</span></div>
-        <div class="settings-row"><span><b>Резервная копия</b><small>Сохранить или восстановить подписки</small></span><span class="backup-actions"><button type="button" class="outline-button" id="export-data">Экспорт</button><button type="button" class="outline-button" id="import-data-button">Импорт</button><input id="import-data" type="file" accept="application/json,.json" hidden></span></div>
+        <h2 class="settings-title">Управление данными</h2>
+        <div class="settings-row"><span><b>Офлайн-данные</b><small id="offline-summary">Кэш и встроенные значки</small></span><button class="outline-button" id="offline-open" type="button">Открыть</button></div>
+        <div id="storage-alert" class="hidden" role="alert"><span></span><button class="outline-button" type="button">Экспорт</button></div>
+        <div class="settings-row"><span><b>Каталог сервисов</b><small id="catalog-summary">164 встроенных · 0 добавлено вами</small></span><button type="button" class="outline-button" id="open-service-catalog">Открыть</button></div>
+        <div class="settings-row"><span><b>Резервная копия</b><small id="backup-note">Сохранить или восстановить подписки</small></span><span class="backup-actions"><button type="button" class="outline-button" id="export-data">Экспорт</button><button type="button" class="outline-button" id="import-data-button">Импорт</button><input id="import-data" type="file" accept="application/json,.json" hidden></span></div>
       </div>
-      <p class="prototype-note">Курс обновляется примерно раз в сутки и сохраняется на устройстве. Без сети можно задать курс вручную.</p>
+      <div class="settings-group">
+        <h2 class="settings-title">О приложении</h2>
+        <div class="settings-row"><span><b>Subio</b><small id="release-version"></small><small>Личный учёт подписок без регистрации</small></span><span class="badge green">PWA</span></div>
+        <div class="settings-row"><span><b>Данные</b><small>Сохраняются на этом устройстве</small></span><span class="badge green">Локально</span></div>
+      </div>
     </section>
 
     <section id="catalog-view" class="view hidden"></section>
@@ -187,9 +163,7 @@
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="dialog-root"></div>
-  <script src="service-catalog.js?v=2"></script>
-  <script src="i18n.js?v=4"></script>
-  <script src="app.js?v=57"></script>
-  <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));</script>
+
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

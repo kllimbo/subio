@@ -1,0 +1,177 @@
+:root {
+  color-scheme: light dark;
+  --blue: #279fdf;
+  --blue-dark: #0879c6;
+  --ink: #182432;
+  --muted: #647386;
+  --line: #dfe7ef;
+  --bg: #f4f7fa;
+  --card: #ffffff;
+  --green: #1a9c67;
+  --shadow: 0 5px 16px rgba(30, 57, 82, 0.04);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* Keep normal scrolling but do not let page gestures change the app scale. */
+html,
+body,
+.phone-shell > .view {
+  touch-action: pan-x pan-y;
+}
+
+body {
+  background: #eef3f8;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+}
+
+/* iOS Safari zooms the page when a text field uses a font smaller than 16px. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='button']):not(
+      [type='submit']
+    ):not([type='reset']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.phone-shell {
+  position: relative;
+  max-width: 510px;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  padding: calc(env(safe-area-inset-top) + 18px) 22px 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.phone-shell > .topbar,
+.phone-shell > #search-row {
+  flex: 0 0 auto;
+}
+
+.phone-shell > .view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 178px);
+}
+
+body.form-open .phone-shell > .view,
+body.detail-open .phone-shell > .view,
+body.catalog-open .phone-shell > .view {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 20px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: #7c8999;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.topbar h1 {
+  font-size: 29px;
+  line-height: 1.15;
+  letter-spacing: -0.9px;
+  margin: 0;
+  font-weight: 800;
+}
+
+.top-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-button,
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #fff;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+
+.icon-button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  color: var(--blue);
+  box-shadow: 0 4px 14px rgba(34, 76, 116, 0.07);
+}
+
+.icon-button svg,
+.sort-button svg,
+.back-button svg,
+.catalog-action svg,
+.card-chevron svg,
+.detail-link svg,
+.reminders-title svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+}
+.icon-button:hover,
+.sort-button:hover {
+  background: #e6f5ff;
+}

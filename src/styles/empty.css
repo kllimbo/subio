@@ -1,0 +1,63 @@
+.empty-state {
+  text-align: center;
+  padding: 28px 18px;
+  color: #647386;
+}
+.empty-state h3 {
+  color: var(--ink);
+  margin: 13px 0 6px;
+}
+.empty-state p {
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 280px;
+  margin: 0 auto 18px;
+  color: #647386;
+}
+.empty-state .primary-button {
+  padding: 0 22px;
+}
+
+.empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: #e2f4ff;
+  border-radius: 18px;
+  color: var(--blue);
+}
+
+.empty-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hidden {
+  display: none !important;
+}
+body:has(#empty-state:not(.hidden)) .fab {
+  display: none !important;
+}
+body.catalog-open .fab,
+body.catalog-open .topbar {
+  display: none !important;
+}
+body.detail-open .phone-shell > .topbar,
+body.form-open .phone-shell > .topbar {
+  display: none;
+}
+body.form-open .tabbar,
+body.detail-open .tabbar,
+body.catalog-open .tabbar {
+  display: none !important;
+}
+#archive-view > .section-heading h2,
+#settings-view > .section-heading h2 {
+  display: none;
+}

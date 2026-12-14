@@ -1,0 +1,29 @@
+/* Mobile swipe-back underlay */
+@media (max-width: 699px) {
+  .phone-shell > .view.swipe-underlay {
+    position: absolute !important;
+    z-index: 0;
+    left: 22px;
+    right: 22px;
+    top: calc(env(safe-area-inset-top) + 18px);
+    bottom: 0;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    flex: none;
+    overflow: hidden;
+    pointer-events: none;
+    transform-origin: left center;
+    border-radius: 20px;
+  }
+  .phone-shell > .view.swipe-current {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    background: var(--bg);
+    border-radius: 20px;
+    box-shadow: -16px 0 34px rgba(12, 25, 40, 0.16);
+    will-change: transform;
+  }
+}

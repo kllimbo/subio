@@ -1,0 +1,79 @@
+.toast {
+  position: fixed;
+  z-index: 1100;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 106px);
+  transform: translate(-50%, 12px);
+  max-width: min(calc(100vw - 32px), 440px);
+  background: #192432;
+  color: #fff;
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  box-shadow: 0 10px 24px rgba(12, 24, 38, 0.25);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+body.form-open .toast,
+body.detail-open .toast,
+body.catalog-open .toast {
+  bottom: calc(env(safe-area-inset-bottom) + 28px);
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #14202c66;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.dialog {
+  width: min(100%, 350px);
+  background: #fff;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 20px 60px #10203030;
+}
+.dialog h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.dialog p {
+  margin: 0 0 18px;
+  color: #647386;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.dialog-actions button {
+  height: 42px;
+  border-radius: 12px;
+  border: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.dialog-actions .cancel {
+  background: #f0f4f7;
+  color: #546273;
+}
+.dialog-actions .confirm {
+  background: #fff0ef;
+  color: #d84e48;
+}

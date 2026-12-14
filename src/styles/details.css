@@ -1,0 +1,126 @@
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 4px 6px 0;
+}
+.back-button svg {
+  width: 18px;
+  height: 18px;
+}
+.detail-title {
+  font-size: 17px;
+  font-weight: 700;
+  flex: 1;
+  text-align: center;
+  margin-right: 42px;
+}
+.detail-summary {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 13px;
+}
+.detail-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 15px;
+  border-bottom: 1px solid var(--line);
+}
+.detail-brand .service-logo {
+  width: 52px;
+  height: 52px;
+  flex-basis: 52px;
+}
+.detail-brand-copy {
+  flex: 1;
+  min-width: 0;
+}
+.detail-brand h2 {
+  font-size: 18px;
+  margin: 0 0 4px;
+  word-break: break-word;
+}
+
+.detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  color: var(--blue);
+  font-size: 12px;
+  text-decoration: none;
+  word-break: break-all;
+}
+.detail-link:hover {
+  text-decoration: underline;
+}
+.detail-link svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.detail-rows {
+  display: grid;
+}
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eff2f5;
+  font-size: 13px;
+}
+.detail-row:last-child {
+  border: 0;
+  padding-bottom: 2px;
+}
+.detail-row span:first-child {
+  color: #647386;
+}
+.detail-row strong {
+  text-align: right;
+  font-weight: 600;
+}
+.detail-comment {
+  background: #f4f8fb;
+  border-radius: 12px;
+  padding: 11px;
+  margin-top: 9px;
+  color: #546373;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.action-stack {
+  display: grid;
+  gap: 9px;
+}
+.primary-button,
+.secondary-button,
+.danger-button {
+  height: 47px;
+  border: 0;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.primary-button {
+  background: linear-gradient(100deg, #139be5, #087fd0);
+  color: #fff;
+  box-shadow: 0 6px 14px #159be833;
+}

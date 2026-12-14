@@ -1,0 +1,73 @@
+/* Reminders banner */
+.reminders-banner {
+  background: #eef8ff;
+  border: 1px solid #cfe8fa;
+  border-radius: 16px;
+  padding: 11px 13px;
+  margin-bottom: 18px;
+}
+
+.reminders-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.reminders-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0b7ec2;
+}
+
+.reminders-title svg {
+  width: 15px;
+  height: 15px;
+}
+
+.reminders-list {
+  display: grid;
+  gap: 6px;
+}
+
+.reminder-item {
+  width: 100%;
+  border: 1px solid #d9ecf9;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 11px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  color: var(--ink);
+}
+
+.reminder-item-name {
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reminder-item-meta {
+  font-size: 11px;
+  color: #52677a;
+  white-space: nowrap;
+}
+
+.reminder-item.is-overdue {
+  border-color: #f4d4b2;
+  background: #fff9f2;
+}
+.reminder-item.is-overdue .reminder-item-meta {
+  color: #b56516;
+  font-weight: 600;
+}
